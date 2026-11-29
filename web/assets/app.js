@@ -5,11 +5,14 @@ import { accountNavigation, authPage, dashboard, profile } from './account.js';
 import { tracking } from './orders.js';
 import { adminView, droneView } from './admin.js';
 import { api } from './api.js';
+import { mountCityMaps } from './city-map.js';
+import { demoStorageKey } from './demo.js';
 
 const app = document.querySelector('#app');
 const pages = { '/': home, '/about': about, '/pricing': pricing, '/faq': faq };
 let renderId = 0;
 let trackedOrder = null;
+let cleanupMaps = () => {};
 
 function nextPage() {
   return new URLSearchParams(window.location.search).get('next') === '/order/new' ? '/order/new' : '';
@@ -54,7 +57,9 @@ async function render({ focus = false, notice = '' } = {}) {
   }
   if (pending !== renderId) return;
   trackedOrder = order && !['arrived', 'delivered', 'cancelled'].includes(order.status) ? order : null;
+  cleanupMaps();
   app.innerHTML = layout(path, content, user);
+  cleanupMaps = mountCityMaps(app);
   document.title = `${app.querySelector('h1').textContent} · QFly`;
   if (path === '/order/new') bindCheckout(app);
   if (focus) app.querySelector('main').focus({ preventScroll: true });
@@ -151,6 +156,12 @@ app.addEventListener('submit', async (event) => {
 
 window.addEventListener('popstate', () => render());
 render();
+
+if (api.isDemo) {
+  window.addEventListener('storage', (event) => {
+    if (event.key === demoStorageKey && trackedOrder && !app.querySelector('form[data-busy]')) void render();
+  });
+}
 
 if (!api.isDemo) {
   let polling = false;

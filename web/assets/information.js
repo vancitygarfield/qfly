@@ -1,6 +1,7 @@
 import { limits, money, priceFor, tariff } from './delivery.js';
 import { routeMap } from './checkout.js';
 import { icon } from './views.js';
+import { cityMap } from './city-map.js';
 
 export function about() {
   return `
@@ -11,7 +12,7 @@ export function about() {
     <section class="panel coverage-map">
       <h2>${icon('crosshair')} Тактическая карта покрытия</h2>
       <p class="eyebrow">Площадки отправления и выдачи в Астане</p>
-      ${routeMap({ showPlaces: true })}
+      ${cityMap('public', routeMap({ showPlaces: true }))}
     </section>
     <div class="columns">
       <section class="panel">

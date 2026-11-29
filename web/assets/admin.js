@@ -1,6 +1,8 @@
 import { deliveryStages, money } from './delivery.js';
 import { canAssign, isActive } from './flight.js';
 import { escapeHtml } from './views.js';
+import { routeMap } from './checkout.js';
+import { cityMap } from './city-map.js';
 
 const droneStatus = { idle: 'Свободен', assigned: 'Назначен', flying: 'В полёте' };
 const nextAction = {
@@ -80,6 +82,8 @@ function droneCard(drone) {
 
 export function adminView({ orders, drones }, navigation) {
   const activeOrders = orders.filter(isActive);
+  const activeByDrone = new Map(activeOrders.map((order) => [order.droneId, order]));
+  const fleet = drones.map((drone) => ({ drone, order: activeByDrone.get(drone.id) }));
   const waiting = activeOrders.filter(({ status }) => status === 'pending').length;
   const flying = drones.filter(({ status }) => status === 'flying').length;
   return `
@@ -90,6 +94,10 @@ export function adminView({ orders, drones }, navigation) {
       <div><strong>${activeOrders.length}</strong><span>Активные заказы</span></div>
       <div><strong>${flying} / ${drones.length}</strong><span>Бортов в полёте</span></div>
     </div>
+    <section class="panel dispatch-map">
+      <h2>Карта флота</h2>
+      ${cityMap('flight', routeMap({ drones }), { flights: fleet })}
+    </section>
     <div class="columns dispatch-columns">
       <section class="panel" aria-labelledby="queue-heading">
         <h2 id="queue-heading">Очередь доставок</h2>
@@ -131,6 +139,9 @@ export function droneView(drone, orders, notice = '') {
     <div class="columns">
       <section class="panel" aria-labelledby="telemetry-heading">
         <h2 id="telemetry-heading">Телеметрия</h2>
+        ${cityMap('flight', routeMap({ pickup: activeOrder?.pickup, dropoff: activeOrder?.dropoff, drones: [drone] }), {
+          route: activeOrder, flights: [{ order: activeOrder, drone }],
+        })}
         <ul class="clean-list">
           ${details('Заряд', `${drone.battery}%`)}
           ${details('Координаты', position)}

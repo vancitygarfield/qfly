@@ -2,19 +2,22 @@ import { demoDispatcher, emailAddress, profileFields, validatePassword } from '.
 import { routeQuote } from './delivery.js';
 import { advanceFlight, assignDrone, canAssign, cancelDelivery, configureDrone, confirmDelivery, initialFleet, openOrder } from './flight.js';
 
-const storageKey = 'qfly-demo-v1';
+export const demoStorageKey = 'qfly-demo-v1';
+const tabSessionKey = 'qfly-demo-session';
 const dispatcher = {
   id: 'dispatcher', role: 'admin', name: 'Диспетчер QFly', ...demoDispatcher, phone: '', address: '',
 };
 
 function load() {
-  const state = { users: [], orders: [], session: null, ...JSON.parse(localStorage.getItem(storageKey)) };
+  const state = { users: [], orders: [], ...JSON.parse(localStorage.getItem(demoStorageKey)) };
+  if (sessionStorage.getItem(tabSessionKey) === null) sessionStorage.setItem(tabSessionKey, state.session ?? '');
+  delete state.session;
   state.drones ??= initialFleet();
   return state;
 }
 
 function save(state) {
-  localStorage.setItem(storageKey, JSON.stringify(state));
+  localStorage.setItem(demoStorageKey, JSON.stringify(state));
 }
 
 function publicUser(user) {
@@ -24,8 +27,9 @@ function publicUser(user) {
 }
 
 function findUser(state) {
-  if (state.session === dispatcher.id) return { ...dispatcher, ...state.dispatcherProfile };
-  return state.users.find((user) => user.id === state.session);
+  const session = sessionStorage.getItem(tabSessionKey);
+  if (session === dispatcher.id) return { ...dispatcher, ...state.dispatcherProfile };
+  return state.users.find((user) => user.id === session);
 }
 
 function requireUser(state) {
@@ -80,8 +84,8 @@ export const demoApi = {
     }
     const user = { id, email, digest, role: 'customer', ...profile };
     state.users.push(user);
-    state.session = id;
     save(state);
+    sessionStorage.setItem(tabSessionKey, id);
     return publicUser(findUser(state));
   },
 
@@ -92,15 +96,12 @@ export const demoApi = {
     const valid = user === dispatcher ? password === dispatcher.password :
       user && await passwordDigest(password, user.id) === user.digest;
     if (!valid) throw Error('Неверный email или пароль.');
-    state.session = user.id;
-    save(state);
+    sessionStorage.setItem(tabSessionKey, user.id);
     return publicUser(user);
   },
 
   logout() {
-    const state = load();
-    state.session = null;
-    save(state);
+    sessionStorage.setItem(tabSessionKey, '');
   },
 
   updateProfile(data) {

@@ -83,3 +83,25 @@ export function etaMinutes(order, drone) {
   if (order.status === 'in_transit') return Math.ceil(distanceBetween(drone, order.dropoff) / drone.speed);
   return null;
 }
+
+export function flightTarget(order) {
+  if (order?.status === 'to_pickup') return order.pickup;
+  if (order?.status === 'in_transit') return order.dropoff;
+  return null;
+}
+
+export function flightFrame(order, drone, now = Date.now()) {
+  const target = flightTarget(order);
+  if (!target) return { ...drone, progress: null };
+  const distance = distanceBetween(drone, target);
+  const duration = Math.min(36_000, Math.max(8_000, distance * 6_000 / drone.speed));
+  const start = Date.parse(order.updatedAt);
+  const progress = Number.isFinite(start) ? Math.min(1, Math.max(0, (now - start) / duration)) : 0;
+  return {
+    ...drone,
+    lat: drone.lat + (target.lat - drone.lat) * progress,
+    lon: drone.lon + (target.lon - drone.lon) * progress,
+    battery: Math.max(0, drone.battery - Math.round(distance * drone.drain * progress)),
+    progress,
+  };
+}

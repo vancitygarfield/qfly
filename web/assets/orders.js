@@ -2,6 +2,7 @@ import { deliveryStages, formatDistance, money } from './delivery.js';
 import { routeMap } from './checkout.js';
 import { etaMinutes, isActive } from './flight.js';
 import { escapeHtml, icon } from './views.js';
+import { cityMap } from './city-map.js';
 
 const dateFormat = new Intl.DateTimeFormat('ru-KZ', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty',
@@ -36,6 +37,7 @@ export function tracking(order) {
   const id = escapeHtml(order.id);
   const drone = order.drone;
   const eta = drone ? etaMinutes(order, drone) : null;
+  const flights = drone ? [{ order, drone }] : [];
   return `<header class="page-intro">
       <a class="back-link" href="/dashboard">← Мои доставки</a><p class="eyebrow">${icon('crosshair')} Сеанс телеметрии · ${escapeHtml(order.id.slice(0, 8).toUpperCase())}</p>
       <h1>Отслеживание доставки</h1><p class="lead">${escapeHtml(order.pickup.name)} → ${escapeHtml(order.dropoff.name)}</p>
@@ -60,7 +62,7 @@ export function tracking(order) {
       </section>
       <section class="panel">
         <h2>Площадки и борт</h2>
-        ${routeMap({ pickup: order.pickup, dropoff: order.dropoff, drone })}
+        ${cityMap('flight', routeMap({ pickup: order.pickup, dropoff: order.dropoff, drones: drone ? [drone] : [] }), { route: order, flights })}
         <ul class="clean-list">
           <li><strong>Отправление</strong><span>${escapeHtml(order.pickup.name)} · ${escapeHtml(order.pickup.address)}</span></li>
           <li><strong>Выдача</strong><span>${escapeHtml(order.dropoff.name)} · ${escapeHtml(order.dropoff.address)}</span></li>
