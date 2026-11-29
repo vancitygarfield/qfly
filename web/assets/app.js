@@ -1,7 +1,8 @@
 import { layout, home, missing, escapeHtml } from './views.js';
 import { about, pricing, faq } from './information.js';
-import { checkout, bindCheckout } from './checkout.js';
+import { checkout, bindCheckout, readOrderForm, clearDraft } from './checkout.js';
 import { authPage, dashboard, profile } from './account.js';
+import { tracking } from './orders.js';
 import { demoApi as api } from './demo.js';
 
 const app = document.querySelector('#app');
@@ -15,6 +16,7 @@ function nextPage() {
 async function render({ focus = false, notice = '' } = {}) {
   const pending = ++renderId;
   const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const orderId = /^\/order\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
   let content;
   let user;
   try {
@@ -23,11 +25,13 @@ async function render({ focus = false, notice = '' } = {}) {
     if (path === '/auth/login' || path === '/auth/register') {
       if (user) return navigate(nextPage() || (user.role === 'admin' ? '/admin' : '/dashboard'), { replace: true });
       content = authPage(path.endsWith('/register'), nextPage(), api.isDemo, notice);
-    } else if (path === '/dashboard' || path === '/profile' || path === '/admin') {
+    } else if (path === '/dashboard' || path === '/profile' || path === '/admin' || (orderId && orderId !== 'new')) {
       if (!user) return navigate('/auth/login', { replace: true });
-      content = path === '/profile' ? profile(user, notice) : dashboard(user);
+      if (path === '/profile') content = profile(user, notice);
+      else if (orderId) content = tracking(await api.getOrder(orderId));
+      else content = dashboard(user, await api.listOrders());
     } else if (path === '/order/new') {
-      content = checkout();
+      content = checkout(user);
     } else {
       content = Object.hasOwn(pages, path) ? pages[path]() : missing();
     }
@@ -72,6 +76,19 @@ const actions = {
   async profile(data) {
     await api.updateProfile(data);
     return render({ notice: 'Профиль сохранён.' });
+  },
+  async createOrder(_data, form) {
+    const order = await api.createOrder(readOrderForm(form));
+    clearDraft();
+    return `/order/${encodeURIComponent(order.id)}`;
+  },
+  async cancelOrder(data) {
+    await api.cancelOrder(data.orderId);
+    await render();
+  },
+  async confirmOrder(data) {
+    await api.confirmOrder(data.orderId, data.pin);
+    await render();
   },
 };
 

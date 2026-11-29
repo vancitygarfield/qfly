@@ -35,6 +35,16 @@ export function distanceBetween(pickup, dropoff) {
 
 export const formatDistance = (distance) => `${distance.toLocaleString('ru-KZ', { maximumFractionDigits: 1 })} км`;
 
+export const deliveryStages = Object.freeze({
+  pending: 'Ожидает отправки',
+  to_pickup: 'Борт летит за посылкой',
+  loading: 'Погрузка',
+  in_transit: 'Посылка в пути',
+  arrived: 'Готова к выдаче',
+  delivered: 'Получена',
+  cancelled: 'Отменена',
+});
+
 export function routeQuote({ pickupId, dropoffId, weight }) {
   const pickup = findPlace(pickupId);
   const dropoff = findPlace(dropoffId);

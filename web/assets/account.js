@@ -1,5 +1,6 @@
 import { demoDispatcher } from './credentials.js';
 import { escapeHtml } from './views.js';
+import { orderList } from './orders.js';
 
 export function authPage(register, next, isDemo, notice = '') {
   const title = register ? 'Создать аккаунт' : 'Вход в кабинет';
@@ -28,10 +29,10 @@ export function accountNavigation(user) {
   </div>`;
 }
 
-export function dashboard(user) {
+export function dashboard(user, orders) {
   return `<header class="page-intro"><p class="eyebrow">Личный кабинет</p><h1>Мои доставки</h1><p class="lead">Здравствуйте, ${escapeHtml(user.name)}.</p></header>
     ${accountNavigation(user)}
-    <section class="panel"><h2>Отправьте первую посылку</h2><p class="muted">Выберите точки на схеме и рассчитайте стоимость.</p><a class="button button-primary" href="/order/new">Новая доставка</a></section>`;
+    ${orderList(orders)}`;
 }
 
 export function profile(user, notice = '') {

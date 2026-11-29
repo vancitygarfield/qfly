@@ -110,6 +110,20 @@ input, select { width: 100%; min-width: 0; border: 1px solid #a9b8ad; border-rad
 .account-navigation { margin-bottom: 1rem; }
 .account-navigation form { margin-left: auto; }
 .profile-form { max-width: 35rem; }
+.section-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: 1rem; }
+.section-heading h2 { margin: 0; }
+.clean-list.order-list li { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .7rem; }
+.order-list a { display: grid; gap: .28rem; text-decoration: none; }
+.order-list a:hover strong, .back-link:hover { text-decoration: underline; }
+.order-list a span { font-size: .87rem; }
+.status-pill { display: inline-flex; align-items: center; padding: .35rem .6rem; border-radius: 10rem; background: #e7f0e7; color: #244735; font-size: .8rem; font-weight: 650; }
+.back-link { display: inline-block; margin-bottom: .95rem; text-decoration: none; font-weight: 650; color: var(--green); }
+.timeline { list-style: none; padding: .2rem 0 0 1.1rem; }
+.timeline li { position: relative; color: var(--muted); border-left: 2px solid var(--line); padding: 0 0 1.2rem 1.1rem; }
+.timeline li::before { content: ''; position: absolute; left: -.455rem; top: .05rem; width: .8rem; height: .8rem; border: 2px solid var(--line); border-radius: 50%; background: var(--paper); }
+.timeline li:last-child { border-color: transparent; }
+.timeline li.reached::before { background: var(--green); border-color: var(--green); }
+.timeline li[aria-current] { color: var(--ink); font-weight: 750; }
 .route-map { position: relative; width: 100%; aspect-ratio: 1.62; overflow: hidden; isolation: isolate; border-radius: .85rem; background: repeating-linear-gradient(0deg, transparent 0 24px, #c7e4d232 25px 26px), repeating-linear-gradient(90deg, transparent 0 24px, #c7e4d232 25px 26px), #224236; }
 .map-river { position: absolute; inset: -19% -14% 59% 18%; border: .85rem solid #6295a3a3; border-radius: 40% 61% 43% 53%; transform: rotate(-18deg); }
 .map-route { position: absolute; border-top: 2px dashed var(--bright); transform-origin: 0 0; }

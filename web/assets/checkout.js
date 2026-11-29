@@ -59,7 +59,7 @@ export function checkout(user) {
         <label>Куда доставить<input id="dropoff" name="dropoff" list="delivery-places" placeholder="Например, EXPO" value="${escapeHtml(draft.dropoff)}" autocomplete="off" required></label>
         <datalist id="delivery-places">${places.map((place) => `<option value="${escapeHtml(place.name)}">${escapeHtml(place.address)}</option>`).join('')}</datalist>
         <label>Вес посылки, кг<input name="weight" type="number" min="0.1" max="${limits.weight}" step="0.1" value="${escapeHtml(draft.weight ?? 1)}" required></label>
-        ${user ? '<button class="button button-primary" type="submit" disabled>Оформить доставку</button>' : ''}
+        ${user ? '<button class="button button-primary" type="submit" disabled>Оформить доставку</button>' : '<a class="button button-outline" href="/auth/login?next=%2Forder%2Fnew">Войти, чтобы оформить</a>'}
         <p class="form-message" role="status"></p>
       </form>
       <section class="panel">
@@ -98,7 +98,7 @@ export function bindCheckout(root) {
       const { distance, price } = routeQuote(data);
       quote.innerHTML = `<div><span>Расстояние</span><strong>${formatDistance(distance)}</strong></div>
         <div><span>Стоимость</span><strong>${money(price)}</strong></div>`;
-      if (submit) submit.disabled = false;
+      if (submit) submit.disabled = Boolean(form.dataset.busy);
     } catch (error) {
       quote.textContent = error.message;
     }
