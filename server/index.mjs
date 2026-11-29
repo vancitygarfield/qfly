@@ -16,7 +16,7 @@ try {
 }
 
 const db = openDatabase(process.env.QFLY_DB || 'data/qfly.sqlite');
-const serve = staticHandler(root);
+const serve = staticHandler(root, (html) => html.replace('name="qfly-mode" content="demo"', 'name="qfly-mode" content="server"'));
 const origin = process.env.QFLY_ORIGIN ? new URL(process.env.QFLY_ORIGIN).origin : '';
 const users = accounts(db, { secure: origin.startsWith('https://') || process.env.QFLY_SECURE_COOKIES === '1' });
 await users.seedAdmin(process.env.QFLY_ADMIN_EMAIL, process.env.QFLY_ADMIN_PASSWORD);

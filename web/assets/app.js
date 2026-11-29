@@ -4,11 +4,12 @@ import { checkout, bindCheckout, readOrderForm, clearDraft } from './checkout.js
 import { accountNavigation, authPage, dashboard, profile } from './account.js';
 import { tracking } from './orders.js';
 import { adminView, droneView } from './admin.js';
-import { demoApi as api } from './demo.js';
+import { api } from './api.js';
 
 const app = document.querySelector('#app');
 const pages = { '/': home, '/about': about, '/pricing': pricing, '/faq': faq };
 let renderId = 0;
+let trackedOrder = null;
 
 function nextPage() {
   return new URLSearchParams(window.location.search).get('next') === '/order/new' ? '/order/new' : '';
@@ -21,6 +22,7 @@ async function render({ focus = false, notice = '' } = {}) {
   const droneId = /^\/admin\/drones\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
   let content;
   let user;
+  let order;
   try {
     user = await api.currentUser();
     if (pending !== renderId) return;
@@ -37,7 +39,10 @@ async function render({ focus = false, notice = '' } = {}) {
     } else if (path === '/dashboard' || path === '/profile' || (orderId && orderId !== 'new')) {
       if (!user) return navigate('/auth/login', { replace: true });
       if (path === '/profile') content = profile(user, notice);
-      else if (orderId) content = tracking(await api.getOrder(orderId));
+      else if (orderId) {
+        order = await api.getOrder(orderId);
+        content = tracking(order);
+      }
       else content = dashboard(user, await api.listOrders());
     } else if (path === '/order/new') {
       content = checkout(user);
@@ -48,6 +53,7 @@ async function render({ focus = false, notice = '' } = {}) {
     content = `<section class="panel"><h1>Не удалось открыть страницу</h1><p class="form-message">${escapeHtml(error.message)}</p><button class="button button-primary" data-retry>Повторить</button></section>`;
   }
   if (pending !== renderId) return;
+  trackedOrder = order && !['arrived', 'delivered', 'cancelled'].includes(order.status) ? order : null;
   app.innerHTML = layout(path, content, user);
   document.title = `${app.querySelector('h1').textContent} · QFly`;
   if (path === '/order/new') bindCheckout(app);
@@ -84,7 +90,7 @@ const actions = {
   },
   async profile(data) {
     await api.updateProfile(data);
-    return render({ notice: 'Профиль сохранён.' });
+    return { notice: 'Профиль сохранён.' };
   },
   async createOrder(_data, form) {
     const order = await api.createOrder(readOrderForm(form));
@@ -93,27 +99,22 @@ const actions = {
   },
   async cancelOrder(data) {
     await api.cancelOrder(data.orderId);
-    await render();
   },
   async confirmOrder(data) {
     await api.confirmOrder(data.orderId, data.pin);
-    await render();
   },
   async assign(data) {
     await api.assign(data.orderId, data.droneId);
-    await render();
   },
   async advance(data) {
     await api.advance(data.orderId, data.expectedStage);
-    await render();
   },
   async adminCancel(data) {
     await api.adminCancel(data.orderId);
-    await render();
   },
   async updateDrone(data) {
     await api.updateDrone(data.droneId, data);
-    await render({ notice: 'Параметры сохранены.' });
+    return { notice: 'Параметры сохранены.' };
   },
 };
 
@@ -131,8 +132,11 @@ app.addEventListener('submit', async (event) => {
   if (message) message.textContent = '';
   const before = renderId;
   try {
-    const next = await actions[action](data, form);
-    if (next && before === renderId) await navigate(next);
+    const result = await actions[action](data, form);
+    if (before === renderId) {
+      if (typeof result === 'string') await navigate(result);
+      else await render(result);
+    }
   } catch (error) {
     if (message) {
       message.classList.remove('success');
@@ -141,8 +145,32 @@ app.addEventListener('submit', async (event) => {
   } finally {
     delete form.dataset.busy;
     if (button) button.disabled = false;
+    if (form.id === 'checkout' && form.isConnected) form.dispatchEvent(new Event('input'));
   }
 });
 
 window.addEventListener('popstate', () => render());
 render();
+
+if (!api.isDemo) {
+  let polling = false;
+  window.setInterval(async () => {
+    const order = trackedOrder;
+    if (!order || polling || document.hidden || window.location.pathname !== `/order/${order.id}` ||
+        app.querySelector('form[data-busy]')) return;
+    polling = true;
+    const before = renderId;
+    const status = app.querySelector('[data-tracking-status]');
+    try {
+      const updated = await api.getOrder(order.id);
+      if (before !== renderId || app.querySelector('form[data-busy]')) return;
+      if (updated.updatedAt !== order.updatedAt || updated.status !== order.status || updated.droneId !== order.droneId) {
+        await render();
+      } else if (status) status.textContent = '';
+    } catch {
+      if (status && before === renderId) status.textContent = 'Не удалось обновить статус. Повторяем запрос.';
+    } finally {
+      polling = false;
+    }
+  }, 5_000);
+}

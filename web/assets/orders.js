@@ -56,6 +56,7 @@ export function tracking(order) {
           <p class="form-message" role="status"></p>
         </form>` : ''}
         ${['delivered', 'cancelled'].includes(order.status) ? '' : '<button class="button button-outline section-actions" data-retry>Обновить статус</button>'}
+        <p class="form-message" data-tracking-status role="status"></p>
       </section>
       <section class="panel">
         <h2>Площадки и борт</h2>
