@@ -1,0 +1,36 @@
+import { access } from 'node:fs/promises';
+import { createServer } from 'node:http';
+import { staticHandler } from '../scripts/static.mjs';
+import { openDatabase } from './db.mjs';
+import { apiHandler, HttpError, json } from './http.mjs';
+
+const root = new URL('../dist/', import.meta.url);
+try {
+  await access(new URL('index.html', root));
+} catch {
+  throw Error('Frontend build missing. Run npm run build first.');
+}
+
+const db = openDatabase(process.env.QFLY_DB || 'data/qfly.sqlite');
+const serve = staticHandler(root);
+const origin = process.env.QFLY_ORIGIN ? new URL(process.env.QFLY_ORIGIN).origin : '';
+const api = apiHandler((request, response, pathname) => {
+  if (request.method === 'GET' && pathname === '/api/health') {
+    db.prepare('SELECT 1').get();
+    return json(response, 200, { status: 'ok' });
+  }
+  throw new HttpError(404, 'Маршрут API не найден.');
+}, origin);
+
+const port = Number(process.env.PORT ?? 3000);
+const host = process.env.HOST ?? '127.0.0.1';
+const server = createServer((request, response) => {
+  const path = new URL(request.url, 'http://localhost').pathname;
+  if (path === '/api' || path.startsWith('/api/')) return api(request, response, path);
+  return serve(request, response);
+});
+
+server.on('close', () => db.close());
+server.listen(port, host, () => {
+  console.log(`QFly server ready on http://${host}:${server.address().port}`);
+});

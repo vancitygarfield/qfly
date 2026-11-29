@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "node scripts/preview.mjs",
     "build": "node scripts/build.mjs",
-    "preview": "node scripts/preview.mjs dist"
+    "preview": "node scripts/preview.mjs dist",
+    "start": "node --env-file-if-exists=.env server/index.mjs"
   }
 }
