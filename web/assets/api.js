@@ -51,6 +51,7 @@ const liveApi = {
   cancelOrder: (id) => request(`${orderUrl(id)}/cancel`, 'POST'),
   confirmOrder: (id, pin) => request(`${orderUrl(id)}/confirm`, 'POST', { pin }),
   adminSnapshot: () => request('/api/admin'),
+  publicFleet: () => request('/api/fleet'),
   assign: (id, droneId) => request(adminOrderUrl(id, 'assign'), 'POST', { droneId }),
   advance: (id, expectedStage) => request(adminOrderUrl(id, 'advance'), 'POST', { expectedStage }),
   adminCancel: (id) => request(adminOrderUrl(id, 'cancel'), 'POST'),

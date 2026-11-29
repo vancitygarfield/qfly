@@ -188,12 +188,21 @@ input::placeholder { color: var(--muted); }
 .map-route { position: absolute; border-top: 2px dashed var(--primary); transform-origin: 0 0; }
 .map-point { position: absolute; display: block; padding: 0; width: 1.12rem; height: 1.12rem; border: 2px solid var(--background); border-radius: 50%; background: #99cbed; transform: translate(-50%, -50%); }
 .map-point:is(.pickup, .dropoff, .aircraft, :hover, :focus-visible) { z-index: 1; }
-.map-point.pickup { background: var(--success); }
-.map-point.dropoff { background: var(--accent); }
+.map-point.pickup, .map-point.dropoff { display: grid; place-items: center; width: 1.45rem; height: 1.45rem; color: #020617; font: 900 .72rem var(--mono); }
+.map-point.pickup { background: #38bdf8; }
+.map-point.dropoff { background: #f43f5e; }
 .map-point.aircraft { display: grid; place-items: center; width: 1.5rem; height: 1.5rem; background: #020617; border: 1px solid var(--primary); border-radius: .35rem; color: var(--primary); box-shadow: 0 0 .85rem #38bdf8aa; transition: left .27s linear, top .27s linear; }
 .map-point.aircraft .icon, .city-drone-icon .icon { transform: rotate(45deg); }
 .city-map-stage { position: relative; aspect-ratio: 1.62; isolation: isolate; overflow: hidden; border: 1px solid var(--line); border-radius: .9rem; background: #0f172a; }
 .city-map-stage > div { position: absolute; inset: 0; }
+.city-map-stage [data-map-fallback] .route-map { transform: translate(var(--map-offset, 0px, 0px)) scale(var(--map-scale, 1)); }
+.city-map-stage [data-map-fallback].is-zoomed { cursor: grab; }
+.city-map-stage [data-map-fallback].is-zoomed:active { cursor: grabbing; }
+.city-map-stage > .map-zoom { z-index: 2; inset: .65rem auto auto .65rem; }
+.map-zoom button { display: block; width: 2rem; height: 2rem; border: 1px solid var(--line); background: #0f172a; color: var(--ink); font-size: 1.15rem; }
+.map-zoom button:first-child { border-radius: .35rem .35rem 0 0; }
+.map-zoom button:last-child { border-radius: 0 0 .35rem .35rem; }
+.map-zoom button:disabled { color: var(--muted); }
 .city-map-surface { opacity: 0; pointer-events: none; }
 .map-widget[data-map-engine] .city-map-surface { opacity: 1; pointer-events: auto; }
 .city-map-stage .route-map { height: 100%; aspect-ratio: auto; max-width: none; max-height: none; min-height: 0; border-radius: 0; }
@@ -201,8 +210,9 @@ input::placeholder { color: var(--muted); }
 .city-map-footer a { color: var(--primary); }
 .map-legend { display: flex; flex-wrap: wrap; gap: .35rem 1rem; color: var(--muted); }
 .map-legend span::before { content: ''; display: inline-block; width: .55rem; height: .55rem; margin-inline-end: .35rem; border-radius: 50%; background: var(--primary); }
-.map-legend .legend-pickup::before { background: var(--success); }
-.map-legend .legend-dropoff::before { background: var(--accent); }
+.map-legend .legend-site::before { background: #94a3b8; }
+.map-legend .legend-pickup::before { background: #38bdf8; }
+.map-legend .legend-dropoff::before { background: #f43f5e; }
 .map-legend .legend-drone::before { border-radius: .15rem; }
 .leaflet-marker-icon.city-drone-icon { display: grid; place-items: center; border: 1px solid #38bdf8; border-radius: .4rem; background: #020617; color: #38bdf8; box-shadow: 0 0 .8rem #38bdf8b0; }
 .city-map-surface.leaflet-container .leaflet-tile-pane { filter: invert(100%) hue-rotate(165deg) brightness(.83) contrast(.94); }

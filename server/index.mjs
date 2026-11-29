@@ -7,6 +7,7 @@ import { accounts } from './accounts.mjs';
 import { orderStore } from './order-store.mjs';
 import { ordersApi } from './orders.mjs';
 import { dispatchApi } from './dispatch.mjs';
+import { sharedFleet } from '../web/assets/flight.js';
 
 const root = new URL('../dist/', import.meta.url);
 try {
@@ -27,6 +28,9 @@ const api = apiHandler(async (request, response, pathname) => {
   if (request.method === 'GET' && pathname === '/api/health') {
     db.prepare('SELECT 1').get();
     return json(response, 200, { status: 'ok' });
+  }
+  if (request.method === 'GET' && pathname === '/api/fleet') {
+    return json(response, 200, { time: Date.now(), flights: sharedFleet(store.allOrders(), store.drones()) });
   }
   if (await users.router(request, response, pathname)) return;
   if (await deliveries(request, response, pathname)) return;

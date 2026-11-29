@@ -105,3 +105,17 @@ export function flightFrame(order, drone, now = Date.now()) {
     progress,
   };
 }
+
+export function sharedFleet(orders, drones) {
+  const active = new Map(orders.filter((order) => order.droneId && flightTarget(order))
+    .map((order) => [order.droneId, order]));
+  return drones.map(({ id, callsign, lat, lon, battery, speed, drain, status }) => {
+    const order = active.get(id);
+    const leg = order?.status === 'to_pickup' ? 'pickup' : 'dropoff';
+    const target = flightTarget(order);
+    return {
+      drone: { id, callsign, lat, lon, battery, speed, drain, status },
+      order: target ? { status: order.status, updatedAt: order.updatedAt, [leg]: { lat: target.lat, lon: target.lon } } : null,
+    };
+  });
+}

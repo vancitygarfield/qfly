@@ -10,9 +10,9 @@ export function about() {
       <p class="lead">Выберите точки из каталога площадок QFly. Маршрут рассчитывается по прямой между ними.</p>
     </header>
     <section class="panel coverage-map">
-      <h2>${icon('crosshair')} Тактическая карта покрытия</h2>
-      <p class="eyebrow">Площадки отправления и выдачи в Астане</p>
-      ${cityMap('public', routeMap({ showPlaces: true }))}
+      <h2>${icon('crosshair')} Карта флота и площадок</h2>
+      <p class="eyebrow">Общая демонстрационная телеметрия · Астана</p>
+      ${cityMap('fleet', routeMap({ showPlaces: true }))}
     </section>
     <div class="columns">
       <section class="panel">

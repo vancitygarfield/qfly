@@ -18,9 +18,10 @@ export function routeMap({ pickup, dropoff, drones = [], interactive = false, sh
     const kind = place.id === pickup?.id ? ' pickup' : place.id === dropoff?.id ? ' dropoff' : '';
     const label = escapeHtml(place.name);
     const attributes = `class="map-point${kind}" style="left:${x}%;top:${y}%" title="${label}"`;
+    const letter = kind === ' pickup' ? 'А' : kind === ' dropoff' ? 'Б' : '';
     return interactive
-      ? `<button type="button" ${attributes} aria-label="${label}" data-point="${place.id}"></button>`
-      : `<span ${attributes}></span>`;
+      ? `<button type="button" ${attributes} aria-label="${label}" data-point="${place.id}">${letter}</button>`
+      : `<span ${attributes}>${letter}</span>`;
   }).join('');
   const aircraft = drones.map((drone) => {
     const current = position(drone);

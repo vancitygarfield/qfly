@@ -1,6 +1,6 @@
 import { demoDispatcher, emailAddress, profileFields, validatePassword } from './credentials.js';
 import { routeQuote } from './delivery.js';
-import { advanceFlight, assignDrone, canAssign, cancelDelivery, configureDrone, confirmDelivery, initialFleet, openOrder } from './flight.js';
+import { advanceFlight, assignDrone, canAssign, cancelDelivery, configureDrone, confirmDelivery, initialFleet, openOrder, sharedFleet } from './flight.js';
 
 export const demoStorageKey = 'qfly-demo-v1';
 const tabSessionKey = 'qfly-demo-session';
@@ -159,6 +159,11 @@ export const demoApi = {
   adminSnapshot() {
     const { orders, drones } = adminState();
     return { orders: orders.map((order) => ({ ...order, pin: undefined })), drones };
+  },
+
+  publicFleet() {
+    const { orders, drones } = load();
+    return { time: Date.now(), flights: sharedFleet(orders, drones) };
   },
 
   assign(orderId, droneId) {
