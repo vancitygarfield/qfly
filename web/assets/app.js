@@ -1,7 +1,8 @@
 import { layout, home, missing } from './views.js';
+import { about, pricing, faq } from './information.js';
 
 const app = document.querySelector('#app');
-const pages = { '/': home };
+const pages = { '/': home, '/about': about, '/pricing': pricing, '/faq': faq };
 
 function render() {
   const path = window.location.pathname.replace(/\/$/, '') || '/';
