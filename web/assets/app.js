@@ -1,8 +1,9 @@
 import { layout, home, missing, escapeHtml } from './views.js';
 import { about, pricing, faq } from './information.js';
 import { checkout, bindCheckout, readOrderForm, clearDraft } from './checkout.js';
-import { authPage, dashboard, profile } from './account.js';
+import { accountNavigation, authPage, dashboard, profile } from './account.js';
 import { tracking } from './orders.js';
+import { adminView, droneView } from './admin.js';
 import { demoApi as api } from './demo.js';
 
 const app = document.querySelector('#app');
@@ -17,6 +18,7 @@ async function render({ focus = false, notice = '' } = {}) {
   const pending = ++renderId;
   const path = window.location.pathname.replace(/\/$/, '') || '/';
   const orderId = /^\/order\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
+  const droneId = /^\/admin\/drones\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
   let content;
   let user;
   try {
@@ -25,7 +27,14 @@ async function render({ focus = false, notice = '' } = {}) {
     if (path === '/auth/login' || path === '/auth/register') {
       if (user) return navigate(nextPage() || (user.role === 'admin' ? '/admin' : '/dashboard'), { replace: true });
       content = authPage(path.endsWith('/register'), nextPage(), api.isDemo, notice);
-    } else if (path === '/dashboard' || path === '/profile' || path === '/admin' || (orderId && orderId !== 'new')) {
+    } else if (path === '/admin' || droneId) {
+      if (!user) return navigate('/auth/login', { replace: true });
+      if (user.role !== 'admin') return navigate('/dashboard', { replace: true });
+      const snapshot = await api.adminSnapshot();
+      content = droneId
+        ? droneView(snapshot.drones.find((drone) => drone.id === droneId), snapshot.orders, notice)
+        : adminView(snapshot, accountNavigation(user, '/admin'));
+    } else if (path === '/dashboard' || path === '/profile' || (orderId && orderId !== 'new')) {
       if (!user) return navigate('/auth/login', { replace: true });
       if (path === '/profile') content = profile(user, notice);
       else if (orderId) content = tracking(await api.getOrder(orderId));
@@ -89,6 +98,22 @@ const actions = {
   async confirmOrder(data) {
     await api.confirmOrder(data.orderId, data.pin);
     await render();
+  },
+  async assign(data) {
+    await api.assign(data.orderId, data.droneId);
+    await render();
+  },
+  async advance(data) {
+    await api.advance(data.orderId, data.expectedStage);
+    await render();
+  },
+  async adminCancel(data) {
+    await api.adminCancel(data.orderId);
+    await render();
+  },
+  async updateDrone(data) {
+    await api.updateDrone(data.droneId, data);
+    await render({ notice: 'Параметры сохранены.' });
   },
 };
 

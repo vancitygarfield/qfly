@@ -20,11 +20,11 @@ export function authPage(register, next, isDemo, notice = '') {
     </div>`;
 }
 
-export function accountNavigation(user) {
+export function accountNavigation(user, path) {
   return `<div class="action-row account-navigation">
     <a class="button button-outline" href="/dashboard">Мои доставки</a>
     <a class="button button-outline" href="/profile">Профиль</a>
-    ${user.role === 'admin' ? '<a class="button button-outline" href="/admin">Диспетчерская</a>' : ''}
+    ${user.role === 'admin' && path !== '/admin' ? '<a class="button button-outline" href="/admin">Диспетчерская</a>' : ''}
     <form data-action="logout"><button class="button button-outline" type="submit">Выйти</button><p class="form-message" role="status"></p></form>
   </div>`;
 }

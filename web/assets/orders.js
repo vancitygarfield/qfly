@@ -1,5 +1,6 @@
 import { deliveryStages, formatDistance, money } from './delivery.js';
 import { routeMap } from './checkout.js';
+import { etaMinutes, isActive } from './flight.js';
 import { escapeHtml } from './views.js';
 
 const dateFormat = new Intl.DateTimeFormat('ru-KZ', {
@@ -8,7 +9,7 @@ const dateFormat = new Intl.DateTimeFormat('ru-KZ', {
 
 export function orderList(orders) {
   const delivered = orders.filter((order) => order.status === 'delivered').length;
-  const active = orders.filter((order) => !['delivered', 'cancelled'].includes(order.status)).length;
+  const active = orders.filter(isActive).length;
   return `
     <section class="metric-strip pricing-strip" aria-label="Статистика доставок">
       <div><strong>${orders.length}</strong><span>Всего</span></div><div><strong>${active}</strong><span>Активные</span></div><div><strong>${delivered}</strong><span>Получены</span></div>
@@ -34,6 +35,7 @@ function timeline(status) {
 export function tracking(order) {
   const id = escapeHtml(order.id);
   const drone = order.drone;
+  const eta = drone ? etaMinutes(order, drone) : null;
   return `<header class="page-intro">
       <a class="back-link" href="/dashboard">← Мои доставки</a><p class="eyebrow">Заказ № ${escapeHtml(order.id.slice(0, 8).toUpperCase())}</p>
       <h1>Отслеживание доставки</h1><p class="lead">${escapeHtml(order.pickup.name)} → ${escapeHtml(order.dropoff.name)}</p>
@@ -62,7 +64,8 @@ export function tracking(order) {
           <li><strong>Отправление</strong><span>${escapeHtml(order.pickup.name)} · ${escapeHtml(order.pickup.address)}</span></li>
           <li><strong>Выдача</strong><span>${escapeHtml(order.dropoff.name)} · ${escapeHtml(order.dropoff.address)}</span></li>
           <li><strong>${formatDistance(order.distance)} · ${order.weight.toLocaleString('ru-KZ')} кг</strong><span>${money(order.price)}</span></li>
-          <li><strong>Борт</strong><span>${drone ? `${escapeHtml(drone.callsign)} · заряд ${drone.battery}%` : 'Ожидает назначения'} </span></li>
+          ${isActive(order) ? `<li><strong>Борт</strong><span>${drone ? `${escapeHtml(drone.callsign)} · заряд ${drone.battery}%` : 'Ожидает назначения'}</span>
+            ${eta === null ? '' : `<span>Расчётное время этапа: ${eta} мин</span>`}</li>` : ''}
         </ul>
       </section>
     </div>`;

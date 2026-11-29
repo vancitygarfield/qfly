@@ -13,7 +13,7 @@ export function escapeHtml(value) {
 export function layout(path, content, user) {
   const links = navigation.map(([href, name]) =>
     `<a href="${href}" ${path === href ? 'aria-current="page"' : ''}>${name}</a>`).join('');
-  const account = user ? ['/dashboard', 'Кабинет'] : ['/auth/login', 'Войти'];
+  const account = user?.role === 'admin' ? ['/admin', 'Диспетчерская'] : user ? ['/dashboard', 'Кабинет'] : ['/auth/login', 'Войти'];
   return `
     <header class="topbar">
       <div class="container header-inner">

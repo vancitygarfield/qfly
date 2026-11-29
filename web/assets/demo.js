@@ -1,5 +1,6 @@
 import { demoDispatcher, emailAddress, profileFields, validatePassword } from './credentials.js';
 import { routeQuote } from './delivery.js';
+import { advanceFlight, assignDrone, canAssign, cancelDelivery, configureDrone, confirmDelivery, initialFleet, openOrder } from './flight.js';
 
 const storageKey = 'qfly-demo-v1';
 const dispatcher = {
@@ -7,7 +8,9 @@ const dispatcher = {
 };
 
 function load() {
-  return { users: [], orders: [], session: null, ...JSON.parse(localStorage.getItem(storageKey)) };
+  const state = { users: [], orders: [], session: null, ...JSON.parse(localStorage.getItem(storageKey)) };
+  state.drones ??= initialFleet();
+  return state;
 }
 
 function save(state) {
@@ -38,9 +41,20 @@ function ownedOrder(state, id) {
   return order;
 }
 
-function visibleOrder(order) {
-  const { pin, ...details } = order;
-  return { ...details, pin: order.status === 'arrived' ? pin : null };
+function findDrone(state, id) {
+  return state.drones.find((drone) => drone.id === id);
+}
+
+function adminState() {
+  const state = load();
+  if (requireUser(state).role !== 'admin') throw Error('Доступно только диспетчеру.');
+  return state;
+}
+
+function dispatchOrder(state, id) {
+  const order = state.orders.find((entry) => entry.id === id);
+  if (!order) throw Error('Доставка не найдена.');
+  return order;
 }
 
 async function passwordDigest(password, id) {
@@ -102,17 +116,20 @@ export const demoApi = {
   listOrders() {
     const state = load();
     const user = requireUser(state);
-    return state.orders.filter((order) => order.userId === user.id).map(visibleOrder);
+    return state.orders.filter((order) => order.userId === user.id).map((order) => openOrder(order));
   },
 
   getOrder(id) {
-    return visibleOrder(ownedOrder(load(), id));
+    const state = load();
+    const order = ownedOrder(state, id);
+    return openOrder(order, findDrone(state, order.droneId));
   },
 
   createOrder(data) {
     const state = load();
     const user = requireUser(state);
     const quote = routeQuote(data);
+    if (!state.drones.some((drone) => canAssign(drone, quote))) throw Error('Нет свободного борта. Попробуйте позже.');
     const timestamp = new Date().toISOString();
     const order = {
       ...quote, id: crypto.randomUUID(), userId: user.id, status: 'pending', droneId: null,
@@ -121,25 +138,52 @@ export const demoApi = {
     };
     state.orders.unshift(order);
     save(state);
-    return visibleOrder(order);
+    return openOrder(order);
   },
 
   cancelOrder(id) {
     const state = load();
     const order = ownedOrder(state, id);
-    if (order.status !== 'pending') throw Error('Отменить можно только ожидающую доставку.');
-    order.status = 'cancelled';
-    order.updatedAt = new Date().toISOString();
+    cancelDelivery(order, findDrone(state, order.droneId));
     save(state);
   },
 
   confirmOrder(id, pin) {
     const state = load();
     const order = ownedOrder(state, id);
-    if (order.status !== 'arrived') throw Error('Посылка ещё не готова к выдаче.');
-    if (order.pin !== pin) throw Error('Неверный PIN. Проверьте код в карточке.');
-    order.status = 'delivered';
-    order.updatedAt = new Date().toISOString();
+    confirmDelivery(order, findDrone(state, order.droneId), pin);
+    save(state);
+  },
+
+  adminSnapshot() {
+    const { orders, drones } = adminState();
+    return { orders: orders.map((order) => ({ ...order, pin: undefined })), drones };
+  },
+
+  assign(orderId, droneId) {
+    const state = adminState();
+    const order = dispatchOrder(state, orderId);
+    assignDrone(order, findDrone(state, order.droneId), findDrone(state, droneId));
+    save(state);
+  },
+
+  advance(orderId, expectedStage) {
+    const state = adminState();
+    const order = dispatchOrder(state, orderId);
+    advanceFlight(order, findDrone(state, order.droneId), expectedStage);
+    save(state);
+  },
+
+  adminCancel(orderId) {
+    const state = adminState();
+    const order = dispatchOrder(state, orderId);
+    cancelDelivery(order, findDrone(state, order.droneId));
+    save(state);
+  },
+
+  updateDrone(droneId, data) {
+    const state = adminState();
+    configureDrone(findDrone(state, droneId), data);
     save(state);
   },
 };
