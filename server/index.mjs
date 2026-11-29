@@ -4,6 +4,8 @@ import { staticHandler } from '../scripts/static.mjs';
 import { openDatabase } from './db.mjs';
 import { apiHandler, HttpError, json } from './http.mjs';
 import { accounts } from './accounts.mjs';
+import { orderStore } from './order-store.mjs';
+import { ordersApi } from './orders.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 try {
@@ -17,12 +19,14 @@ const serve = staticHandler(root);
 const origin = process.env.QFLY_ORIGIN ? new URL(process.env.QFLY_ORIGIN).origin : '';
 const users = accounts(db, { secure: origin.startsWith('https://') || process.env.QFLY_SECURE_COOKIES === '1' });
 await users.seedAdmin(process.env.QFLY_ADMIN_EMAIL, process.env.QFLY_ADMIN_PASSWORD);
+const deliveries = ordersApi(db, orderStore(db), users.requireUser);
 const api = apiHandler(async (request, response, pathname) => {
   if (request.method === 'GET' && pathname === '/api/health') {
     db.prepare('SELECT 1').get();
     return json(response, 200, { status: 'ok' });
   }
   if (await users.router(request, response, pathname)) return;
+  if (await deliveries(request, response, pathname)) return;
   throw new HttpError(404, 'Маршрут API не найден.');
 }, origin);
 
