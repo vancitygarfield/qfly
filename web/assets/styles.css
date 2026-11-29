@@ -105,6 +105,11 @@ tbody tr:last-child td { border-bottom: none; }
 input, select { width: 100%; min-width: 0; border: 1px solid #a9b8ad; border-radius: .55rem; padding: .69rem .7rem; background: #fff; color: var(--ink); text-overflow: ellipsis; }
 .form-message { margin: 0; color: #922b26; font-size: .9rem; }
 .form-message:empty { display: none; }
+.form-message.success { color: var(--green); }
+.form-stack label .optional { color: var(--muted); font-size: .82rem; font-weight: 400; }
+.account-navigation { margin-bottom: 1rem; }
+.account-navigation form { margin-left: auto; }
+.profile-form { max-width: 35rem; }
 .route-map { position: relative; width: 100%; aspect-ratio: 1.62; overflow: hidden; isolation: isolate; border-radius: .85rem; background: repeating-linear-gradient(0deg, transparent 0 24px, #c7e4d232 25px 26px), repeating-linear-gradient(90deg, transparent 0 24px, #c7e4d232 25px 26px), #224236; }
 .map-river { position: absolute; inset: -19% -14% 59% 18%; border: .85rem solid #6295a3a3; border-radius: 40% 61% 43% 53%; transform: rotate(-18deg); }
 .map-route { position: absolute; border-top: 2px dashed var(--bright); transform-origin: 0 0; }
