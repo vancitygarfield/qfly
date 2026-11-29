@@ -32,6 +32,7 @@ export function orderStore(db) {
   const findOrder = db.prepare(`SELECT ${orderFields} FROM orders WHERE id = ?`);
   const findOrderByKey = db.prepare(`SELECT ${orderFields} FROM orders WHERE user_id = ? AND request_key = ?`);
   const listUserOrders = db.prepare(`SELECT ${orderFields} FROM orders WHERE user_id = ? ORDER BY created_at DESC, rowid DESC`);
+  const listOrders = db.prepare(`SELECT ${orderFields} FROM orders ORDER BY created_at DESC, rowid DESC`);
   const insertDrone = db.prepare(`
     INSERT OR IGNORE INTO drones (id, callsign, model, max_weight, max_distance, battery, status, lat, lon, speed, drain)
     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -62,6 +63,8 @@ export function orderStore(db) {
   return {
     order,
     drone: (id) => id ? findDrone.get(id) : null,
+    drones: () => listDrones.all(),
+    allOrders: () => listOrders.all().map(hydrate),
     userOrders: (userId) => listUserOrders.all(userId).map(hydrate),
     saveOrder: (value) => updateOrder.run(value.status, value.droneId, value.updatedAt, value.id),
     saveDrone(value) {
