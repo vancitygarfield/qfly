@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { staticHandler } from '../scripts/static.mjs';
 import { openDatabase } from './db.mjs';
 import { apiHandler, HttpError, json } from './http.mjs';
+import { accounts } from './accounts.mjs';
 
 const root = new URL('../dist/', import.meta.url);
 try {
@@ -14,11 +15,14 @@ try {
 const db = openDatabase(process.env.QFLY_DB || 'data/qfly.sqlite');
 const serve = staticHandler(root);
 const origin = process.env.QFLY_ORIGIN ? new URL(process.env.QFLY_ORIGIN).origin : '';
-const api = apiHandler((request, response, pathname) => {
+const users = accounts(db, { secure: origin.startsWith('https://') || process.env.QFLY_SECURE_COOKIES === '1' });
+await users.seedAdmin(process.env.QFLY_ADMIN_EMAIL, process.env.QFLY_ADMIN_PASSWORD);
+const api = apiHandler(async (request, response, pathname) => {
   if (request.method === 'GET' && pathname === '/api/health') {
     db.prepare('SELECT 1').get();
     return json(response, 200, { status: 'ok' });
   }
+  if (await users.router(request, response, pathname)) return;
   throw new HttpError(404, 'Маршрут API не найден.');
 }, origin);
 

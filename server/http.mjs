@@ -14,6 +14,14 @@ export function json(response, status, value) {
   response.end(JSON.stringify(value));
 }
 
+export function checked(work, status = 400) {
+  try {
+    return work();
+  } catch (error) {
+    throw new HttpError(status, error.message);
+  }
+}
+
 export function checkOrigin(request, configuredOrigin) {
   if (request.headers['sec-fetch-site'] === 'cross-site') throw new HttpError(403, 'Запрос с другого сайта отклонён.');
   const origin = request.headers.origin;
