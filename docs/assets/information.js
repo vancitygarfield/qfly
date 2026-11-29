@@ -1,11 +1,18 @@
 import { limits, money, priceFor, tariff } from './delivery.js';
+import { routeMap } from './checkout.js';
+import { icon } from './views.js';
 
 export function about() {
   return `
-    <header class="page-intro">
-      <p class="eyebrow">Астана</p><h1>Зона полётов</h1>
+    <header class="page-intro centered-intro">
+      <p class="eyebrow capsule">${icon('map')} Инфраструктура сети</p><h1>Архитектура доставки <span class="accent">Q'fly</span></h1>
       <p class="lead">Выберите точки из каталога площадок QFly. Маршрут рассчитывается по прямой между ними.</p>
     </header>
+    <section class="panel coverage-map">
+      <h2>${icon('crosshair')} Тактическая карта покрытия</h2>
+      <p class="eyebrow">Площадки отправления и выдачи в Астане</p>
+      ${routeMap({ showPlaces: true })}
+    </section>
     <div class="columns">
       <section class="panel">
         <h2>Площадки отправления и выдачи</h2>
@@ -25,18 +32,23 @@ export function about() {
 
 export function pricing() {
   const scenarios = [[2, .5], [5, 1], [10, 3]];
+  const rates = [
+    ['wallet', 'Базовая ставка', tariff.base, 'Фиксированная часть любого заказа'],
+    ['route', 'За километр', tariff.distance, 'Расстояние по прямой между площадками'],
+    ['weight', 'За килограмм', tariff.weight, 'Вес посылки до 4 кг'],
+  ];
   return `
-    <header class="page-intro">
-      <p class="eyebrow">Стоимость доставки</p><h1>Тарифы</h1>
+    <header class="page-intro centered-intro">
+      <p class="eyebrow capsule">${icon('wallet')} Прозрачная тарификация</p><h1>Тарифы<span class="accent"> Q'fly</span></h1>
       <p class="lead">Цена складывается из базовой ставки, расстояния и веса посылки. Итог виден до оформления заказа.</p>
     </header>
-    <section class="metric-strip pricing-strip" aria-label="Состав тарифа">
-      <div><strong>${money(tariff.base)}</strong><span>Базовая ставка</span></div>
-      <div><strong>${money(tariff.distance)}</strong><span>За километр</span></div>
-      <div><strong>${money(tariff.weight)}</strong><span>За килограмм</span></div>
+    <section class="rate-grid" aria-label="Состав тарифа">
+      ${rates.map(([glyph, label, amount, detail]) => `<article class="panel rate-card">
+        <h2>${icon(glyph)} ${label}</h2><strong>${money(amount)}</strong><p>${detail}</p>
+      </article>`).join('')}
     </section>
-    <section class="panel">
-      <h2>Примеры расчёта</h2>
+    <section class="panel price-section">
+      <h2>Матрица стоимости доставки</h2>
       <table><thead><tr><th scope="col">Маршрут</th><th scope="col">Вес</th><th scope="col">Стоимость</th></tr></thead>
       <tbody>${scenarios.map(([distance, weight]) =>
         `<tr><td>${distance} км</td><td>${weight.toLocaleString('ru-KZ')} кг</td><td>${money(priceFor(distance, weight))}</td></tr>`).join('')}</tbody></table>
@@ -54,7 +66,7 @@ export function faq() {
     ['Можно ли отменить заказ?', 'Пока заказ ожидает отправки, его можно отменить в карточке заказа.'],
   ];
   return `
-    <header class="page-intro"><p class="eyebrow">Поддержка</p><h1>Вопросы о доставке</h1></header>
+    <header class="page-intro centered-intro"><p class="eyebrow capsule">${icon('info')} Поддержка</p><h1>Вопросы о доставке</h1></header>
     <div class="faq-list">${questions.map(([question, answer]) =>
       `<details><summary>${question}</summary><p>${answer}</p></details>`).join('')}</div>`;
 }

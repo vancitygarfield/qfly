@@ -1,5 +1,5 @@
 import { findPlace, formatDistance, limits, money, places, routeQuote } from './delivery.js';
-import { escapeHtml } from './views.js';
+import { escapeHtml, icon } from './views.js';
 
 const draftKey = 'qfly-checkout-draft';
 
@@ -7,7 +7,7 @@ function position(point) {
   return { x: 7 + (point.lon - 71.395) / .13 * 86, y: 9 + (51.201 - point.lat) / .18 * 82 };
 }
 
-export function routeMap({ pickup, dropoff, drone, interactive = false }) {
+export function routeMap({ pickup, dropoff, drone, interactive = false, showPlaces = false }) {
   let line = '';
   if (pickup && dropoff) {
     const start = position(pickup);
@@ -16,7 +16,7 @@ export function routeMap({ pickup, dropoff, drone, interactive = false }) {
     const dy = (end.y - start.y) / 1.62;
     line = `<span class="map-route" style="left:${start.x}%;top:${start.y}%;width:${Math.hypot(dx, dy)}%;transform:rotate(${Math.atan2(dy, dx)}rad)"></span>`;
   }
-  const nodes = (interactive ? places : [pickup, dropoff].filter(Boolean)).map((place) => {
+  const nodes = (interactive || showPlaces ? places : [pickup, dropoff].filter(Boolean)).map((place) => {
     const { x, y } = position(place);
     const kind = place.id === pickup?.id ? ' pickup' : place.id === dropoff?.id ? ' dropoff' : '';
     const label = escapeHtml(place.name);
@@ -51,10 +51,10 @@ export function clearDraft() {
 export function checkout(user) {
   const draft = readDraft();
   return `
-    <header class="page-intro"><p class="eyebrow">Маршрут и стоимость</p><h1>Новая доставка</h1><p class="lead">Выберите две площадки и укажите вес посылки.</p></header>
-    <div class="columns">
-      <form id="checkout" class="panel form-stack" data-action="createOrder">
-        <h2>Данные посылки</h2>
+    <header class="page-intro order-intro"><p class="eyebrow"><span class="live-dot"></span> Q'FLY · Маршрут и стоимость</p><h1>Новая доставка</h1><p class="lead">Выберите две площадки и укажите вес посылки.</p></header>
+    <div class="columns order-columns">
+      <form id="checkout" class="panel form-stack route-form" data-action="createOrder">
+        <h2>${icon('route')} Маршрут и посылка</h2>
         <label>Откуда забрать<input id="pickup" name="pickup" list="delivery-places" placeholder="Например, Байтерек" value="${escapeHtml(draft.pickup)}" autocomplete="off" required></label>
         <label>Куда доставить<input id="dropoff" name="dropoff" list="delivery-places" placeholder="Например, EXPO" value="${escapeHtml(draft.dropoff)}" autocomplete="off" required></label>
         <datalist id="delivery-places">${places.map((place) => `<option value="${escapeHtml(place.name)}">${escapeHtml(place.address)}</option>`).join('')}</datalist>
@@ -63,7 +63,7 @@ export function checkout(user) {
         <p class="form-message" role="status"></p>
       </form>
       <section class="panel">
-        <h2>Схема площадок</h2>
+        <h2>${icon('crosshair')} Схема площадок</h2>
         <p class="muted small">Отметьте точки на схеме или выберите их из подсказок.</p>
         <div data-map-wrap>${routeMap({ interactive: true })}</div>
         <div class="quote" data-quote aria-live="polite"></div>

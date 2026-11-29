@@ -1,7 +1,7 @@
 import { deliveryStages, formatDistance, money } from './delivery.js';
 import { routeMap } from './checkout.js';
 import { etaMinutes, isActive } from './flight.js';
-import { escapeHtml } from './views.js';
+import { escapeHtml, icon } from './views.js';
 
 const dateFormat = new Intl.DateTimeFormat('ru-KZ', {
   day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Almaty',
@@ -11,8 +11,8 @@ export function orderList(orders) {
   const delivered = orders.filter((order) => order.status === 'delivered').length;
   const active = orders.filter(isActive).length;
   return `
-    <section class="metric-strip pricing-strip" aria-label="Статистика доставок">
-      <div><strong>${orders.length}</strong><span>Всего</span></div><div><strong>${active}</strong><span>Активные</span></div><div><strong>${delivered}</strong><span>Получены</span></div>
+    <section class="metric-strip pricing-strip dashboard-metrics" aria-label="Статистика доставок">
+      <div>${icon('package')}<strong>${orders.length}</strong><span>Всего заказов</span></div><div>${icon('navigation')}<strong>${active}</strong><span>В процессе</span></div><div>${icon('shield')}<strong>${delivered}</strong><span>Доставлено</span></div>
     </section>
     <section class="panel">
       <div class="section-heading"><h2>История доставок</h2><a class="button button-primary" href="/order/new">Новая доставка</a></div>
@@ -37,7 +37,7 @@ export function tracking(order) {
   const drone = order.drone;
   const eta = drone ? etaMinutes(order, drone) : null;
   return `<header class="page-intro">
-      <a class="back-link" href="/dashboard">← Мои доставки</a><p class="eyebrow">Заказ № ${escapeHtml(order.id.slice(0, 8).toUpperCase())}</p>
+      <a class="back-link" href="/dashboard">← Мои доставки</a><p class="eyebrow">${icon('crosshair')} Сеанс телеметрии · ${escapeHtml(order.id.slice(0, 8).toUpperCase())}</p>
       <h1>Отслеживание доставки</h1><p class="lead">${escapeHtml(order.pickup.name)} → ${escapeHtml(order.dropoff.name)}</p>
     </header>
     <div class="columns">

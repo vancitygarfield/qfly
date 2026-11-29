@@ -3,7 +3,11 @@
 .dispatch-item { overflow-wrap: anywhere; }
 .dispatch-title { display: flex; flex-wrap: wrap; gap: .25rem 1rem; justify-content: space-between; align-items: baseline; }
 .dispatch-item p, .dispatch-title h3 { margin-bottom: .25rem; }
-.dispatch-title strong { color: var(--green); font-size: .875rem; }
+.dispatch-title strong { color: var(--primary); font: 700 .78rem var(--mono); }
+.main[data-page^="/admin"] .page-intro h1 { text-transform: uppercase; }
+.dispatch-columns h2 { font-size: 1.1rem; text-transform: uppercase; letter-spacing: .07em; }
+.dispatch-columns .panel:first-child { border-color: #38bdf84b; }
+.dispatch-columns .panel:last-child { background: #0f172abe; }
 .dispatch-action { display: flex; flex-wrap: wrap; align-items: end; gap: .4rem .75rem; }
 .dispatch-settings { display: grid; gap: .85rem; }
 .dispatch-settings .button { justify-self: start; }

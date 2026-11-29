@@ -6,9 +6,12 @@ export function authPage(register, next, isDemo, notice = '') {
   const title = register ? 'Создать аккаунт' : 'Вход в кабинет';
   const alternate = register ? '/auth/login' : '/auth/register';
   return `
-    <header class="page-intro"><p class="eyebrow">Личный кабинет</p><h1>${title}</h1></header>
-    <div class="columns">
-      <form class="panel form-stack" data-action="${register ? 'register' : 'login'}">
+    <div class="auth-content">
+      <form class="panel form-stack auth-card" data-action="${register ? 'register' : 'login'}">
+        <header class="auth-heading">
+          <span class="brand-mark" aria-hidden="true">Q</span><h1>${title}</h1>
+          <p>${register ? 'Создайте профиль для оформления доставок' : 'Войдите, чтобы управлять своими доставками'}</p>
+        </header>
         ${register ? '<label>Имя<input name="name" minlength="2" maxlength="100" autocomplete="name" required></label><label>Телефон <span class="optional">(необязательно)</span><input name="phone" type="tel" maxlength="22" autocomplete="tel"></label>' : ''}
         <label>Email<input name="email" type="email" maxlength="254" autocomplete="email" required></label>
         <label>Пароль<input name="password" type="password" ${register ? 'minlength="8"' : ''} maxlength="128" autocomplete="${register ? 'new-password' : 'current-password'}" required></label>
@@ -16,7 +19,7 @@ export function authPage(register, next, isDemo, notice = '') {
         <p class="form-message" role="status">${escapeHtml(notice)}</p>
         <a href="${alternate}${next ? `?next=${encodeURIComponent(next)}` : ''}">${register ? 'Уже есть аккаунт' : 'Создать аккаунт'}</a>
       </form>
-      ${isDemo ? `<aside class="panel dark-panel"><h2>Режим демонстрации</h2><p>Заказы и профили хранятся в этом браузере. Для проверки кабинета можно создать демонстрационный аккаунт.</p>${register ? '' : `<p>Доступ к диспетчерской<br><strong>${demoDispatcher.email}</strong><br><code>${demoDispatcher.password}</code></p>`}</aside>` : ''}
+      ${isDemo ? `<aside class="panel dark-panel auth-demo"><h2>Режим демонстрации</h2><p>Заказы и профили хранятся в этом браузере.</p>${register ? '' : `<p>Доступ к диспетчерской<br><strong>${demoDispatcher.email}</strong><br><code>${demoDispatcher.password}</code></p>`}</aside>` : ''}
     </div>`;
 }
 
@@ -30,7 +33,7 @@ export function accountNavigation(user, path) {
 }
 
 export function dashboard(user, orders) {
-  return `<header class="page-intro"><p class="eyebrow">Личный кабинет</p><h1>Мои доставки</h1><p class="lead">Здравствуйте, ${escapeHtml(user.name)}.</p></header>
+  return `<header class="page-intro"><p class="eyebrow">Личный кабинет</p><h1>Мои доставки</h1><p class="lead">Добро пожаловать, <span class="accent">${escapeHtml(user.name)}</span>.</p></header>
     ${accountNavigation(user)}
     ${orderList(orders)}`;
 }
