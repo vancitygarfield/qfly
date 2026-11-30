@@ -16,7 +16,10 @@ for (const file of files) {
 if (process.argv.includes('--pages')) {
   const destination = new URL('../docs/', import.meta.url);
   const contents = await Promise.all(files.map(async (name) => {
-    const content = (await readFile(new URL(name, assets), 'utf8')).replaceAll('\r\n', '\n');
+    const content = await readFile(new URL(name, assets));
+    if (/\.(?:js|css)$/.test(name)) {
+      return { name, content: content.toString('utf8').replaceAll('\r\n', '\n') };
+    }
     return { name, content };
   }));
   const hash = createHash('sha256');

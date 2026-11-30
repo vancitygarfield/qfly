@@ -1,3 +1,5 @@
+import { limits, tariff } from './delivery.js';
+
 const navigation = [
   ['/about', 'О сервисе'],
   ['/pricing', 'Тарифы'],
@@ -49,52 +51,58 @@ export function layout(path, content, user) {
 }
 
 const metrics = [
-  ['≤ 4', 'КГ', 'Максимальный вес', 'weight'],
-  ['15', 'КМ', 'Зона доставки', 'pin'],
-  ['800', '₸', 'Базовая ставка', 'wallet'],
+  [`до ${limits.weight}`, 'кг', 'Вес посылки', 'weight'],
+  [`до ${limits.distance}`, 'км', 'Длина маршрута', 'pin'],
+  [tariff.base, '₸', 'Базовая ставка', 'wallet'],
 ];
 
 const deliverySteps = [
   ['pin', 'Оформление', 'Укажите площадки и вес посылки.'],
-  ['route', 'Маршрутизация', 'Диспетчер назначит подходящий борт.'],
-  ['plane', 'Полёт', 'Следите за этапами доставки в личном кабинете.'],
-  ['package', 'Вручение', 'Подтвердите получение посылки по PIN.'],
+  ['route', 'Назначение борта', 'Диспетчер подберёт дрон для вашего маршрута.'],
+  ['plane', 'Полёт', 'Следите за перемещением борта в личном кабинете.'],
+  ['package', 'Получение', 'Подтвердите выдачу посылки по PIN.'],
 ];
+
+const heroImage = new URL('./astana-drone.webp', import.meta.url).href;
 
 export function home() {
   return `
     <section class="hero">
       <div class="container hero-inner">
         <div class="hero-copy">
-          <p class="eyebrow capsule"><span class="live-dot"></span> Работаем в Астане · Зона покрытия до 15 км</p>
-          <h1>ДОСТАВКА<br><span>БЕЗ ПРОБОК</span></h1>
-          <p class="lead">Воздушная курьерская доставка. Отправляйте посылки до 4 кг, минуя светофоры и городской трафик.</p>
+          <p class="eyebrow hero-location">${icon('pin')} Астана, Казахстан</p>
+          <h1>Доставка<br><span>без пробок</span></h1>
+          <p class="lead">Отправляйте посылки дроном между площадками Астаны и следите за полётом на карте.</p>
           <div class="action-row">
             <a class="button button-primary" href="/order/new">Оформить доставку ${icon('arrow')}</a>
-            <a class="button button-outline" href="/about">${icon('info')} О сервисе</a>
+            <a class="button button-outline" href="/about">${icon('map')} Карта флота</a>
           </div>
         </div>
-        <div class="radar" aria-hidden="true">
-          <span class="radar-ring"></span><span class="radar-ring radar-ring-middle"></span><span class="radar-ring radar-ring-inner"></span>
-          <span class="radar-axis"></span>
-          <div class="radar-board">${icon('navigation')}<span>Борт онлайн</span></div>
-          <span class="radar-gps"><span class="live-dot"></span> GPS активен</span>
+        <div class="hero-visual">
+          <img class="hero-image" src="${escapeHtml(heroImage)}" width="1448" height="1086" fetchpriority="high" alt="Дрон с посылкой над вечерней Астаной и Байтереком">
+          <div class="radar" aria-hidden="true">
+            <span class="radar-ring"></span>
+            <span class="radar-ring radar-ring-middle"></span>
+            <span class="radar-ring radar-ring-inner"></span>
+            <span class="radar-axis"></span>
+          </div>
         </div>
       </div>
     </section>
     <section class="container metric-strip home-metrics" aria-label="Условия доставки">
-      ${metrics.map(([value, unit, label, glyph]) => `<div>${icon(glyph)}<strong>${value} <small>${unit}</small></strong><span>${label}</span></div>`).join('')}
+      ${metrics.map(([value, unit, label, glyph]) => `<div><span class="home-metric-icon">${icon(glyph)}</span><strong>${value} <small>${unit}</small></strong><span class="home-metric-label">${label}</span></div>`).join('')}
     </section>
     <section class="process">
       <div class="container">
-        <h2 class="ruled-title">Как это работает</h2>
+        <h2>Как это работает</h2>
         <ol class="process-steps">
-          ${deliverySteps.map(([glyph, title, text], index) => `<li><div class="step-icon">${icon(glyph)}<span>0${index + 1}</span></div><h3>${title}</h3><p>${text}</p></li>`).join('')}
+          ${deliverySteps.map(([glyph, title, text]) => `<li><span class="step-icon">${icon(glyph)}</span><h3>${title}</h3><p>${text}</p></li>`).join('')}
         </ol>
       </div>
     </section>
     <section class="container home-cta">
-      <div class="panel mission-cta"><h2>Готовы отправить посылку?</h2><p class="lead">Создайте аккаунт, чтобы оформить и отследить доставку.</p><a href="/auth/register" class="button button-light">Зарегистрироваться</a></div>
+      <h2>Готовы отправить посылку?</h2>
+      <a href="/order/new" class="button button-light">Рассчитать доставку ${icon('arrow')}</a>
     </section>`;
 }
 

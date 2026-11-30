@@ -4,6 +4,7 @@ const mediaTypes = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
+  '.webp': 'image/webp',
 };
 
 export function staticHandler(root, transformIndex) {
@@ -14,7 +15,7 @@ export function staticHandler(root, transformIndex) {
     }
     const pathname = new URL(request.url, 'http://localhost').pathname;
     const assetRequest = pathname.startsWith('/assets/');
-    const assetPath = /^\/assets\/[a-z0-9-]+\.(js|css)$/i.test(pathname);
+    const assetPath = /^\/assets\/[a-z0-9-]+\.(js|css|webp)$/i.test(pathname);
     if ((assetRequest && !assetPath) || (!assetRequest && pathname.includes('.'))) {
       response.writeHead(404).end();
       return;
