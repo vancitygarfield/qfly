@@ -24,7 +24,7 @@ export function ordersApi(db, store, requireUser) {
     const [, id, action] = match;
     if (!action && method === 'GET') {
       const order = store.order(id, requireUser(request).id);
-      json(response, 200, { order: openOrder(order, store.drone(order.droneId)) });
+      json(response, 200, { order: openOrder(order, store.drone(order.droneId)), time: Date.now() });
       return true;
     }
     if (!action || method !== 'POST') return false;

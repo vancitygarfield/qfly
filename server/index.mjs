@@ -30,7 +30,8 @@ const api = apiHandler(async (request, response, pathname) => {
     return json(response, 200, { status: 'ok' });
   }
   if (request.method === 'GET' && pathname === '/api/fleet') {
-    return json(response, 200, { time: Date.now(), flights: sharedFleet(store.allOrders(), store.drones()) });
+    const flights = sharedFleet(store.fleetOrders(), store.drones());
+    return json(response, 200, { time: Date.now(), flights });
   }
   if (await users.router(request, response, pathname)) return;
   if (await deliveries(request, response, pathname)) return;

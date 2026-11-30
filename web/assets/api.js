@@ -21,6 +21,13 @@ async function request(path, method = 'GET', body) {
   return data;
 }
 
+async function timedRequest(path) {
+  const sent = Date.now();
+  const data = await request(path);
+  const clockOffset = Number.isFinite(data.time) ? data.time - (sent + Date.now()) / 2 : 0;
+  return { ...data, clockOffset };
+}
+
 const orderUrl = (id) => `/api/orders/${encodeURIComponent(id)}`;
 const adminOrderUrl = (id, action) => `/api/admin/orders/${encodeURIComponent(id)}/${action}`;
 const retryKey = 'qfly-order-request';
@@ -42,7 +49,10 @@ const liveApi = {
   logout: () => request('/api/logout', 'POST'),
   updateProfile: (data) => request('/api/profile', 'PATCH', data),
   listOrders: async () => (await request('/api/orders')).orders,
-  getOrder: async (id) => (await request(orderUrl(id))).order,
+  async getOrder(id) {
+    const { order, clockOffset } = await timedRequest(orderUrl(id));
+    return { ...order, clockOffset };
+  },
   async createOrder(data) {
     const result = await request('/api/orders', 'POST', { ...data, requestKey: orderRequestKey(data) });
     sessionStorage.removeItem(retryKey);
@@ -50,8 +60,8 @@ const liveApi = {
   },
   cancelOrder: (id) => request(`${orderUrl(id)}/cancel`, 'POST'),
   confirmOrder: (id, pin) => request(`${orderUrl(id)}/confirm`, 'POST', { pin }),
-  adminSnapshot: () => request('/api/admin'),
-  publicFleet: () => request('/api/fleet'),
+  adminSnapshot: () => timedRequest('/api/admin'),
+  publicFleet: () => timedRequest('/api/fleet'),
   assign: (id, droneId) => request(adminOrderUrl(id, 'assign'), 'POST', { droneId }),
   advance: (id, expectedStage) => request(adminOrderUrl(id, 'advance'), 'POST', { expectedStage }),
   adminCancel: (id) => request(adminOrderUrl(id, 'cancel'), 'POST'),

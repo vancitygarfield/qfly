@@ -10,17 +10,25 @@ import { demoStorageKey } from './demo.js';
 
 const app = document.querySelector('#app');
 const pages = { '/': home, '/about': about, '/pricing': pricing, '/faq': faq };
+const hashRoutes = document.querySelector('meta[name="qfly-routing"]')?.content === 'hash';
 let renderId = 0;
 let trackedOrder = null;
 let cleanupMaps = () => {};
 
-function nextPage() {
-  return new URLSearchParams(window.location.search).get('next') === '/order/new' ? '/order/new' : '';
+function routeUrl() {
+  if (!hashRoutes) return new URL(window.location.href);
+  const hash = window.location.hash;
+  const path = /^#\/(?![\/\\])/.test(hash) ? hash.slice(1) : '/';
+  return new URL(path, window.location.origin);
 }
 
-async function render({ focus = false, notice = '' } = {}) {
+function nextPage() {
+  return routeUrl().searchParams.get('next') === '/order/new' ? '/order/new' : '';
+}
+
+async function render({ focus = false, notice = '', orderSnapshot } = {}) {
   const pending = ++renderId;
-  const path = window.location.pathname.replace(/\/$/, '') || '/';
+  const path = routeUrl().pathname.replace(/\/$/, '') || '/';
   const orderId = /^\/order\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
   const droneId = /^\/admin\/drones\/([a-z0-9-]{1,64})$/i.exec(path)?.[1];
   let content;
@@ -37,13 +45,14 @@ async function render({ focus = false, notice = '' } = {}) {
       if (user.role !== 'admin') return navigate('/dashboard', { replace: true });
       const snapshot = await api.adminSnapshot();
       content = droneId
-        ? droneView(snapshot.drones.find((drone) => drone.id === droneId), snapshot.orders, notice)
+        ? droneView(snapshot.drones.find((drone) => drone.id === droneId), snapshot.orders, notice, snapshot.clockOffset)
         : adminView(snapshot, accountNavigation(user, '/admin'));
     } else if (path === '/dashboard' || path === '/profile' || (orderId && orderId !== 'new')) {
       if (!user) return navigate('/auth/login', { replace: true });
       if (path === '/profile') content = profile(user, notice);
       else if (orderId) {
-        order = await api.getOrder(orderId);
+        order = orderSnapshot?.id === orderId && orderSnapshot.userId === user.id
+          ? orderSnapshot : await api.getOrder(orderId);
         content = tracking(order);
       }
       else content = dashboard(user, await api.listOrders());
@@ -59,6 +68,11 @@ async function render({ focus = false, notice = '' } = {}) {
   trackedOrder = order && !['arrived', 'delivered', 'cancelled'].includes(order.status) ? order : null;
   cleanupMaps();
   app.innerHTML = layout(path, content, user);
+  if (hashRoutes) {
+    for (const link of app.querySelectorAll('a[href^="/"]:not([href^="//"])')) {
+      link.setAttribute('href', `#${link.getAttribute('href')}`);
+    }
+  }
   cleanupMaps = mountCityMaps(app);
   document.title = `${app.querySelector('h1').textContent} · QFly`;
   if (path === '/order/new') bindCheckout(app);
@@ -66,7 +80,7 @@ async function render({ focus = false, notice = '' } = {}) {
 }
 
 function navigate(path, { replace = false, notice } = {}) {
-  window.history[replace ? 'replaceState' : 'pushState'](null, '', path);
+  window.history[replace ? 'replaceState' : 'pushState'](null, '', hashRoutes ? `#${path}` : path);
   window.scrollTo(0, 0);
   return render({ focus: true, notice });
 }
@@ -76,8 +90,9 @@ app.addEventListener('click', (event) => {
   const link = event.target.closest('a');
   if (!link || link.origin !== window.location.origin || link.target ||
       event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  if (hashRoutes && !link.getAttribute('href')?.startsWith('#/')) return;
   event.preventDefault();
-  navigate(link.pathname + link.search + link.hash);
+  navigate(hashRoutes ? link.hash.slice(1) : link.pathname + link.search + link.hash);
 });
 
 const actions = {
@@ -154,34 +169,35 @@ app.addEventListener('submit', async (event) => {
   }
 });
 
-window.addEventListener('popstate', () => render());
+window.addEventListener(hashRoutes ? 'hashchange' : 'popstate', () => render());
 render();
+
+let polling = false;
+async function refreshTracking() {
+  const order = trackedOrder;
+  if (!order || polling || routeUrl().pathname.replace(/\/$/, '') !== `/order/${order.id}` ||
+      app.querySelector('form[data-busy]')) return;
+  polling = true;
+  const before = renderId;
+  const status = app.querySelector('[data-tracking-status]');
+  try {
+    const updated = await api.getOrder(order.id);
+    if (before !== renderId || app.querySelector('form[data-busy]')) return;
+    if (updated.updatedAt !== order.updatedAt || updated.status !== order.status || updated.droneId !== order.droneId) {
+      await render({ orderSnapshot: updated });
+    } else if (status) status.textContent = '';
+  } catch {
+    if (status && before === renderId) status.textContent = 'Не удалось обновить статус. Повторяем запрос.';
+  } finally {
+    polling = false;
+  }
+}
 
 if (api.isDemo) {
   window.addEventListener('storage', (event) => {
-    if (event.key === demoStorageKey && trackedOrder && !app.querySelector('form[data-busy]')) void render();
+    if (event.key === demoStorageKey) void refreshTracking();
   });
+} else {
+  window.setInterval(() => { if (!document.hidden) void refreshTracking(); }, 1_400);
 }
-
-if (!api.isDemo) {
-  let polling = false;
-  window.setInterval(async () => {
-    const order = trackedOrder;
-    if (!order || polling || document.hidden || window.location.pathname !== `/order/${order.id}` ||
-        app.querySelector('form[data-busy]')) return;
-    polling = true;
-    const before = renderId;
-    const status = app.querySelector('[data-tracking-status]');
-    try {
-      const updated = await api.getOrder(order.id);
-      if (before !== renderId || app.querySelector('form[data-busy]')) return;
-      if (updated.updatedAt !== order.updatedAt || updated.status !== order.status || updated.droneId !== order.droneId) {
-        await render();
-      } else if (status) status.textContent = '';
-    } catch {
-      if (status && before === renderId) status.textContent = 'Не удалось обновить статус. Повторяем запрос.';
-    } finally {
-      polling = false;
-    }
-  }, 5_000);
-}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) void refreshTracking(); });

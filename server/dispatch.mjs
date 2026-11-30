@@ -11,7 +11,7 @@ export function dispatchApi(db, store, requireUser) {
     if (path === '/api/admin' && request.method === 'GET') {
       requireDispatcher(request);
       const orders = store.allOrders().map(({ pin, ...order }) => order);
-      json(response, 200, { orders, drones: store.drones() });
+      json(response, 200, { orders, drones: store.drones(), time: Date.now() });
       return true;
     }
 

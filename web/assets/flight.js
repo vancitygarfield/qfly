@@ -37,10 +37,8 @@ export function advanceFlight(order, drone, expectedStage) {
   const next = stagesAfter[order.status];
   if (!next || !drone) throw Error('Сначала назначьте борт или проверьте текущий этап.');
   if (next === 'loading' || next === 'arrived') {
-    const point = next === 'loading' ? order.pickup : order.dropoff;
-    drone.battery = Math.max(0, drone.battery - Math.round(distanceBetween(drone, point) * drone.drain));
-    drone.lat = point.lat;
-    drone.lon = point.lon;
+    const { battery, lat, lon } = flightFrame(order, drone, Infinity);
+    Object.assign(drone, { battery, lat, lon });
   }
   drone.status = ['to_pickup', 'in_transit'].includes(next) ? 'flying' : 'assigned';
   setStage(order, next);
@@ -78,12 +76,6 @@ export function configureDrone(drone, data) {
   Object.assign(drone, values);
 }
 
-export function etaMinutes(order, drone) {
-  if (order.status === 'to_pickup') return Math.ceil(distanceBetween(drone, order.pickup) / drone.speed);
-  if (order.status === 'in_transit') return Math.ceil(distanceBetween(drone, order.dropoff) / drone.speed);
-  return null;
-}
-
 export function flightTarget(order) {
   if (order?.status === 'to_pickup') return order.pickup;
   if (order?.status === 'in_transit') return order.dropoff;
@@ -96,7 +88,7 @@ export function flightFrame(order, drone, now = Date.now()) {
   const distance = distanceBetween(drone, target);
   const duration = Math.min(36_000, Math.max(8_000, distance * 6_000 / drone.speed));
   const start = Date.parse(order.updatedAt);
-  const progress = Number.isFinite(start) ? Math.min(1, Math.max(0, (now - start) / duration)) : 0;
+  const progress = distance === 0 ? 1 : Number.isFinite(start) ? Math.min(1, Math.max(0, (now - start) / duration)) : 0;
   return {
     ...drone,
     lat: drone.lat + (target.lat - drone.lat) * progress,
@@ -107,15 +99,22 @@ export function flightFrame(order, drone, now = Date.now()) {
 }
 
 export function sharedFleet(orders, drones) {
-  const active = new Map(orders.filter((order) => order.droneId && flightTarget(order))
+  const active = new Map(orders.filter((order) => order.droneId && isActive(order))
     .map((order) => [order.droneId, order]));
   return drones.map(({ id, callsign, lat, lon, battery, speed, drain, status }) => {
     const order = active.get(id);
-    const leg = order?.status === 'to_pickup' ? 'pickup' : 'dropoff';
-    const target = flightTarget(order);
     return {
       drone: { id, callsign, lat, lon, battery, speed, drain, status },
-      order: target ? { status: order.status, updatedAt: order.updatedAt, [leg]: { lat: target.lat, lon: target.lon } } : null,
+      order: order ? mapFlightOrder(order) : null,
     };
   });
+}
+
+export function mapFlightOrder(order) {
+  if (!order) return null;
+  const point = (place) => place && { id: place.id, lat: place.lat, lon: place.lon };
+  return {
+    status: order.status, updatedAt: order.updatedAt,
+    pickup: point(order.pickup), dropoff: point(order.dropoff),
+  };
 }

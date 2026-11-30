@@ -1,7 +1,6 @@
 import { deliveryStages, money } from './delivery.js';
-import { canAssign, isActive } from './flight.js';
+import { canAssign, isActive, sharedFleet } from './flight.js';
 import { escapeHtml } from './views.js';
-import { routeMap } from './checkout.js';
 import { cityMap } from './city-map.js';
 
 const droneStatus = { idle: 'Свободен', assigned: 'Назначен', flying: 'В полёте' };
@@ -76,14 +75,12 @@ function droneCard(drone) {
   return `<li>
     <strong><a href="${dronePath(drone)}">${escapeHtml(drone.callsign)}</a></strong>
     <span>${escapeHtml(drone.model)} · ${escapeHtml(droneStatus[drone.status] ?? drone.status)}</span>
-    <span>${escapeHtml(`${drone.battery}% · до ${number.format(drone.maxWeight)} кг · до ${number.format(drone.maxDistance)} км`)}</span>
+    <span><span data-flight-battery="${escapeHtml(drone.id)}">${drone.battery}%</span> · до ${number.format(drone.maxWeight)} кг · до ${number.format(drone.maxDistance)} км</span>
   </li>`;
 }
 
-export function adminView({ orders, drones }, navigation) {
+export function adminView({ orders, drones, clockOffset }, navigation) {
   const activeOrders = orders.filter(isActive);
-  const activeByDrone = new Map(activeOrders.map((order) => [order.droneId, order]));
-  const fleet = drones.map((drone) => ({ drone, order: activeByDrone.get(drone.id) }));
   const waiting = activeOrders.filter(({ status }) => status === 'pending').length;
   const flying = drones.filter(({ status }) => status === 'flying').length;
   return `
@@ -96,7 +93,7 @@ export function adminView({ orders, drones }, navigation) {
     </div>
     <section class="panel dispatch-map">
       <h2>Карта флота</h2>
-      ${cityMap('flight', routeMap({ drones }), { flights: fleet })}
+      ${cityMap('dispatch', { flights: sharedFleet(activeOrders, drones), clockOffset })}
     </section>
     <div class="columns dispatch-columns">
       <section class="panel" aria-labelledby="queue-heading">
@@ -123,7 +120,7 @@ function droneSettings(drone, notice) {
   </form>`;
 }
 
-export function droneView(drone, orders, notice = '') {
+export function droneView(drone, orders, notice = '', clockOffset = 0) {
   if (!drone) return `<section class="page-intro"><h1>Дрон не найден</h1><a class="button button-outline" href="/admin">К диспетчерской</a></section>`;
 
   const activeOrder = orders.find((order) => order.droneId === drone.id && isActive(order));
@@ -139,12 +136,12 @@ export function droneView(drone, orders, notice = '') {
     <div class="columns">
       <section class="panel" aria-labelledby="telemetry-heading">
         <h2 id="telemetry-heading">Телеметрия</h2>
-        ${cityMap('flight', routeMap({ pickup: activeOrder?.pickup, dropoff: activeOrder?.dropoff, drones: [drone] }), {
-          route: activeOrder, flights: [{ order: activeOrder, drone }],
+        ${cityMap('flight', {
+          route: activeOrder, flights: [{ order: activeOrder, drone }], clockOffset,
         })}
         <ul class="clean-list">
-          ${details('Заряд', `${drone.battery}%`)}
-          ${details('Координаты', position)}
+          <li><span>Заряд</span><strong data-flight-battery="${escapeHtml(drone.id)}">${drone.battery}%</strong></li>
+          <li><span>Координаты</span><strong data-flight-position>${escapeHtml(position)}</strong></li>
           ${details('Текущий заказ', activeOrder ? `Заказ ${activeOrder.id}` : 'Свободен')}
           ${activeOrder ? details('Маршрут', `${activeOrder.pickup.name} → ${activeOrder.dropoff.name}`) : ''}
         </ul>

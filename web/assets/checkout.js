@@ -1,36 +1,8 @@
 import { findPlace, formatDistance, limits, money, places, routeQuote } from './delivery.js';
 import { escapeHtml, icon } from './views.js';
-import { cityMap, mapPosition as position } from './city-map.js';
+import { cityMap } from './city-map.js';
 
 const draftKey = 'qfly-checkout-draft';
-
-export function routeMap({ pickup, dropoff, drones = [], interactive = false, showPlaces = false }) {
-  let line = '';
-  if (pickup && dropoff) {
-    const start = position(pickup);
-    const end = position(dropoff);
-    const dx = end.x - start.x;
-    const dy = (end.y - start.y) / 1.62;
-    line = `<span class="map-route" style="left:${start.x}%;top:${start.y}%;width:${Math.hypot(dx, dy)}%;transform:rotate(${Math.atan2(dy, dx)}rad)"></span>`;
-  }
-  const nodes = (interactive || showPlaces ? places : [pickup, dropoff].filter(Boolean)).map((place) => {
-    const { x, y } = position(place);
-    const kind = place.id === pickup?.id ? ' pickup' : place.id === dropoff?.id ? ' dropoff' : '';
-    const label = escapeHtml(place.name);
-    const attributes = `class="map-point${kind}" style="left:${x}%;top:${y}%" title="${label}"`;
-    const letter = kind === ' pickup' ? 'А' : kind === ' dropoff' ? 'Б' : '';
-    return interactive
-      ? `<button type="button" ${attributes} aria-label="${label}" data-point="${place.id}">${letter}</button>`
-      : `<span ${attributes}>${letter}</span>`;
-  }).join('');
-  const aircraft = drones.map((drone) => {
-    const current = position(drone);
-    return `<span class="map-point aircraft" data-flight-marker="${escapeHtml(drone.id)}" style="left:${current.x}%;top:${current.y}%" title="${escapeHtml(drone.callsign)}">${icon('navigation')}</span>`;
-  }).join('');
-  return `<div class="route-map" ${interactive ? 'role="group" aria-label="Выбор площадки на схеме Астаны"' : 'aria-hidden="true"'}>
-    <span class="map-river"></span>${line}${nodes}${aircraft}
-  </div>`;
-}
 
 function pointFromInput(value) {
   const input = value.trim().toLocaleLowerCase('ru-KZ');
@@ -62,9 +34,9 @@ export function checkout(user) {
         <p class="form-message" role="status"></p>
       </form>
       <section class="panel">
-        <h2>${icon('crosshair')} Схема площадок</h2>
-        <p class="muted small">Отметьте точки на схеме или выберите их из подсказок.</p>
-        <div data-map-wrap>${cityMap('checkout', routeMap({ interactive: true }))}</div>
+        <h2>${icon('crosshair')} Карта площадок</h2>
+        <p class="muted small">Отметьте точки на карте или выберите их из подсказок.</p>
+        ${cityMap('checkout')}
         <div class="quote" data-quote aria-live="polite"></div>
       </section>
     </div>`;
@@ -83,7 +55,6 @@ export function bindCheckout(root) {
   const form = root.querySelector('#checkout');
   if (!form) return;
   const map = root.querySelector('[data-city-map="checkout"]');
-  const fallback = map.querySelector('[data-map-fallback]');
   const quote = root.querySelector('[data-quote]');
   const submit = form.querySelector('button[type=submit]');
   let activeField = 'pickup';
@@ -92,7 +63,6 @@ export function bindCheckout(root) {
     const data = readOrderForm(form);
     const pickup = findPlace(data.pickupId);
     const dropoff = findPlace(data.dropoffId);
-    fallback.innerHTML = routeMap({ pickup, dropoff, interactive: true });
     map.dispatchEvent(new CustomEvent('qfly:route', { detail: { pickup, dropoff } }));
     if (submit) submit.disabled = true;
     try {
@@ -120,11 +90,5 @@ export function bindCheckout(root) {
     form.dispatchEvent(new Event('input'));
   }
   map.addEventListener('qfly:point', (event) => choosePoint(event.detail));
-  fallback.addEventListener('click', (event) => {
-    const button = event.target.closest('[data-point]');
-    if (!button) return;
-    choosePoint(button.dataset.point);
-    fallback.querySelector(`[data-point="${button.dataset.point}"]`).focus();
-  });
   update();
 }

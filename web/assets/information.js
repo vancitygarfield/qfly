@@ -1,5 +1,4 @@
 import { limits, money, priceFor, tariff } from './delivery.js';
-import { routeMap } from './checkout.js';
 import { icon } from './views.js';
 import { cityMap } from './city-map.js';
 
@@ -12,7 +11,7 @@ export function about() {
     <section class="panel coverage-map">
       <h2>${icon('crosshair')} Карта флота и площадок</h2>
       <p class="eyebrow">Общая демонстрационная телеметрия · Астана</p>
-      ${cityMap('fleet', routeMap({ showPlaces: true }))}
+      ${cityMap('fleet')}
     </section>
     <div class="columns">
       <section class="panel">
