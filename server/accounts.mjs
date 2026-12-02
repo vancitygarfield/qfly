@@ -1,12 +1,13 @@
 import { createHash, randomBytes, randomUUID, scrypt as derive, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
 import { emailAddress, profileFields, validatePassword } from '../web/assets/credentials.js';
+import { stationById } from '../web/assets/rentals.js';
 import { transaction } from './db.mjs';
 import { checked, HttpError, json, readJson } from './http.mjs';
 
 const scrypt = promisify(derive);
 const sessionAge = 7 * 24 * 60 * 60;
-const cookieName = 'qfly_session';
+const cookieName = 'velostation_session';
 const dummySalt = randomBytes(16).toString('hex');
 const dummyKey = Buffer.alloc(64);
 const sessionHash = (token) => createHash('sha256').update(token).digest('hex');
@@ -43,6 +44,11 @@ export function accounts(db, { secure = false } = {}) {
       token_hash TEXT PRIMARY KEY, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires_at INTEGER NOT NULL
     ) STRICT;
     CREATE INDEX IF NOT EXISTS session_expiry ON sessions(expires_at);
+    CREATE TABLE IF NOT EXISTS favorite_stations (
+      user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+      station_id TEXT NOT NULL,
+      PRIMARY KEY (user_id, station_id)
+    ) STRICT;
   `);
 
   const publicFields = 'id, email, role, name, phone, address';
@@ -57,6 +63,11 @@ export function accounts(db, { secure = false } = {}) {
   const deleteSession = db.prepare('DELETE FROM sessions WHERE token_hash = ?');
   const purge = db.prepare('DELETE FROM sessions WHERE expires_at <= ?');
   const saveProfile = db.prepare('UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?');
+  const findFavorites = db.prepare('SELECT station_id FROM favorite_stations WHERE user_id = ? ORDER BY station_id');
+  const addFavorite = db.prepare('INSERT INTO favorite_stations VALUES (?, ?) ON CONFLICT(user_id, station_id) DO NOTHING');
+  const removeFavorite = db.prepare('DELETE FROM favorite_stations WHERE user_id = ? AND station_id = ?');
+  const favoriteStations = (userId) => findFavorites.all(userId).map(({ station_id }) => station_id);
+  const publicUser = (user) => user ? { ...user, favoriteStations: favoriteStations(user.id) } : null;
 
   function sessionUser(request) {
     const token = tokenFrom(request);
@@ -85,14 +96,14 @@ export function accounts(db, { secure = false } = {}) {
 
   async function seedAdmin(address, password) {
     if (!address && !password) return;
-    if (!address || !password) throw Error('Set both QFLY_ADMIN_EMAIL and QFLY_ADMIN_PASSWORD.');
+    if (!address || !password) throw Error('Set both VELOSTATION_ADMIN_EMAIL and VELOSTATION_ADMIN_PASSWORD.');
     const email = emailAddress(address);
     const record = await passwordRecord(validatePassword(password));
     transaction(db, () => {
       const existing = byEmail.get(email);
       if (existing?.role === 'admin') return;
-      if (existing) throw Error('QFLY_ADMIN_EMAIL is already used by a customer.');
-      insertUser.run(randomUUID(), email, 'admin', 'Диспетчер QFly', '', '', record);
+      if (existing) throw Error('VELOSTATION_ADMIN_EMAIL is already used by a customer.');
+      insertUser.run(randomUUID(), email, 'admin', 'Оператор Велостанции', '', '', record);
     });
   }
 
@@ -108,7 +119,7 @@ export function accounts(db, { secure = false } = {}) {
       return issue(request, userId);
     });
     response.setHeader('Set-Cookie', cookie);
-    json(response, 201, { user: byId.get(userId) });
+    json(response, 201, { user: publicUser(byId.get(userId)) });
   }
 
   async function login(request, response) {
@@ -121,13 +132,13 @@ export function accounts(db, { secure = false } = {}) {
     }
     const cookie = transaction(db, () => issue(request, user.id));
     response.setHeader('Set-Cookie', cookie);
-    json(response, 200, { user: byId.get(user.id) });
+    json(response, 200, { user: publicUser(byId.get(user.id)) });
   }
 
   async function router(request, response, path) {
     switch (`${request.method} ${path}`) {
       case 'GET /api/session':
-        json(response, 200, { user: sessionUser(request) });
+        json(response, 200, { user: publicUser(sessionUser(request)) });
         return true;
       case 'POST /api/register':
         await register(request, response);
@@ -145,7 +156,19 @@ export function accounts(db, { secure = false } = {}) {
         const data = await readJson(request);
         const { name, phone, address } = checked(() => profileFields(data));
         saveProfile.run(name, phone, address, user.id);
-        json(response, 200, { user: byId.get(user.id) });
+        json(response, 200, { user: publicUser(byId.get(user.id)) });
+        return true;
+      }
+      case 'PATCH /api/favorites': {
+        const user = requireUser(request);
+        if (user.role !== 'customer') throw new HttpError(403, 'Избранное доступно в кабинете клиента.');
+        const { stationId, saved } = await readJson(request);
+        if (!stationById(stationId) || typeof saved !== 'boolean') {
+          throw new HttpError(400, 'Проверьте выбранную станцию.');
+        }
+        const update = saved ? addFavorite : removeFavorite;
+        update.run(user.id, stationId);
+        json(response, 200, { favoriteStations: favoriteStations(user.id) });
         return true;
       }
       default:

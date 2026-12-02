@@ -1,195 +1,127 @@
-import { demoDispatcher, emailAddress, profileFields, validatePassword } from './credentials.js';
-import { routeQuote } from './delivery.js';
-import { advanceFlight, assignDrone, canAssign, cancelDelivery, configureDrone, confirmDelivery, initialFleet, openOrder, sharedFleet } from './flight.js';
+import { demoStaff, emailAddress, profileFields, validatePassword } from './credentials.js';
+import { allocateBooking, bikeTariffs, bookingChanges, publicBooking, sameBooking, stationAvailability, stationById, validateRequestKey } from './rentals.js';
 
-export const demoStorageKey = 'qfly-demo-v1';
-const tabSessionKey = 'qfly-demo-session';
-const dispatcher = {
-  id: 'dispatcher', role: 'admin', name: 'Диспетчер QFly', ...demoDispatcher, phone: '', address: '',
-};
-
-function load() {
-  const state = { users: [], orders: [], ...JSON.parse(localStorage.getItem(demoStorageKey)) };
-  if (sessionStorage.getItem(tabSessionKey) === null) sessionStorage.setItem(tabSessionKey, state.session ?? '');
-  delete state.session;
-  state.drones ??= initialFleet();
-  return state;
+export const storageKey = 'velostation-demo-v1';
+const sessionKey = 'velostation-session';
+const operator = { id: 'operator', role: 'admin', name: 'Оператор Велостанции', email: demoStaff.email, phone: '' };
+const load = () => JSON.parse(localStorage.getItem(storageKey)) ?? { users: [], bookings: [] };
+const publicUser = ({ digest, favoriteStations = [], ...user }) => ({ ...user, favoriteStations });
+function current(state) {
+  const id = sessionStorage.getItem(sessionKey);
+  return id === operator.id ? { ...operator, ...state.operatorProfile } : state.users.find((user) => user.id === id);
 }
-
-function save(state) {
-  localStorage.setItem(demoStorageKey, JSON.stringify(state));
-}
-
-function publicUser(user) {
-  if (!user) return null;
-  const { id, role, name, email, phone, address } = user;
-  return { id, role, name, email, phone, address };
-}
-
-function findUser(state) {
-  const session = sessionStorage.getItem(tabSessionKey);
-  if (session === dispatcher.id) return { ...dispatcher, ...state.dispatcherProfile };
-  return state.users.find((user) => user.id === session);
-}
-
 function requireUser(state) {
-  const user = findUser(state);
+  const user = current(state);
   if (!user) throw Error('Войдите в кабинет.');
   return user;
 }
-
-function ownedOrder(state, id) {
-  const user = requireUser(state);
-  const order = state.orders.find((entry) => entry.id === id && entry.userId === user.id);
-  if (!order) throw Error('Доставка не найдена.');
-  return order;
+function change(work) {
+  const write = () => {
+    const state = load();
+    const result = work(state);
+    localStorage.setItem(storageKey, JSON.stringify(state));
+    return result;
+  };
+  return navigator.locks ? navigator.locks.request(storageKey, write) : write();
 }
-
-function findDrone(state, id) {
-  return state.drones.find((drone) => drone.id === id);
+function owned(state, user, id) {
+  const result = state.bookings.find((booking) => booking.id === id && (booking.userId === user.id || user.role === 'admin'));
+  if (!result) throw Error('Бронь не найдена.');
+  return result;
 }
-
-function adminState() {
-  const state = load();
-  if (requireUser(state).role !== 'admin') throw Error('Доступно только диспетчеру.');
-  return state;
+async function digest(password, salt) {
+  const value = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(salt + ':' + password));
+  return Array.from(new Uint8Array(value), (byte) => byte.toString(16).padStart(2, '0')).join('');
 }
-
-function dispatchOrder(state, id) {
-  const order = state.orders.find((entry) => entry.id === id);
-  if (!order) throw Error('Доставка не найдена.');
-  return order;
-}
-
-async function passwordDigest(password, id) {
-  const key = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(`${id}:${password}`));
-  return Array.from(new Uint8Array(key), (byte) => byte.toString(16).padStart(2, '0')).join('');
-}
-
 export const demoApi = {
-  isDemo: true,
-
   currentUser() {
-    return publicUser(findUser(load()));
+    const user = current(load());
+    return user ? publicUser(user) : null;
   },
-
   async register(data) {
     const id = crypto.randomUUID();
     const email = emailAddress(data.email);
     const profile = profileFields(data);
-    const digest = await passwordDigest(validatePassword(data.password), id);
-    const state = load();
-    if (state.users.some((user) => user.email === email) || email === dispatcher.email) {
-      throw Error('Этот email уже зарегистрирован. Войдите в кабинет.');
-    }
-    const user = { id, email, digest, role: 'customer', ...profile };
-    state.users.push(user);
-    save(state);
-    sessionStorage.setItem(tabSessionKey, id);
-    return publicUser(findUser(state));
+    const hash = await digest(validatePassword(data.password), id);
+    const user = await change((state) => {
+      if (email === operator.email || state.users.some((entry) => entry.email === email)) {
+        throw Error('Этот email уже зарегистрирован. Войдите в кабинет.');
+      }
+      const account = { id, email, ...profile, role: 'customer', digest: hash };
+      state.users.push(account);
+      return publicUser(account);
+    });
+    sessionStorage.setItem(sessionKey, id);
+    return user;
   },
-
-  async login({ email: input, password }) {
-    const email = emailAddress(input);
+  async login(data) {
+    const email = emailAddress(data.email);
     const state = load();
-    const user = email === dispatcher.email ? dispatcher : state.users.find((entry) => entry.email === email);
-    const valid = user === dispatcher ? password === dispatcher.password :
-      user && await passwordDigest(password, user.id) === user.digest;
+    const password = validatePassword(data.password);
+    const user = email === operator.email ? { ...operator, ...state.operatorProfile } : state.users.find((entry) => entry.email === email);
+    const valid = user && (user.id === operator.id ? password === demoStaff.password : await digest(password, user.id) === user.digest);
     if (!valid) throw Error('Неверный email или пароль.');
-    sessionStorage.setItem(tabSessionKey, user.id);
+    sessionStorage.setItem(sessionKey, user.id);
     return publicUser(user);
   },
-
-  logout() {
-    sessionStorage.setItem(tabSessionKey, '');
-  },
-
+  logout() { sessionStorage.removeItem(sessionKey); },
   updateProfile(data) {
+    return change((state) => {
+      const user = requireUser(state);
+      const profile = profileFields(data);
+      if (user.id === operator.id) state.operatorProfile = profile;
+      Object.assign(user, profile);
+    });
+  },
+  setFavoriteStation(stationId, saved) {
+    return change((state) => {
+      const user = requireUser(state);
+      if (user.role !== 'customer') throw Error('Избранное доступно в кабинете клиента.');
+      if (!stationById(stationId) || typeof saved !== 'boolean') throw Error('Проверьте выбранную станцию.');
+      const favorites = new Set(user.favoriteStations);
+      if (saved) favorites.add(stationId);
+      else favorites.delete(stationId);
+      user.favoriteStations = [...favorites];
+      return user.favoriteStations;
+    });
+  },
+  availability(startsAt, hours, bikeId) { return stationAvailability(load().bookings, startsAt, hours, Date.now(), bikeId); },
+  bikeTariffs(bikeId) { return bikeTariffs(load().bookings, bikeId); },
+  bookings() {
     const state = load();
     const user = requireUser(state);
-    const updated = profileFields(data);
-    Object.assign(user, updated);
-    if (user.id === dispatcher.id) state.dispatcherProfile = updated;
-    save(state);
-    return publicUser(user);
+    return state.bookings.filter((item) => item.userId === user.id).map(publicBooking);
   },
-
-  listOrders() {
+  staffBookings() {
     const state = load();
-    const user = requireUser(state);
-    return state.orders.filter((order) => order.userId === user.id).map((order) => openOrder(order));
+    if (requireUser(state).role !== 'admin') throw Error('Раздел для сотрудников.');
+    return state.bookings.map(publicBooking);
   },
-
-  getOrder(id) {
+  booking(id) {
     const state = load();
-    const order = ownedOrder(state, id);
-    return openOrder(order, findDrone(state, order.droneId));
+    return publicBooking(owned(state, requireUser(state), id));
   },
-
-  createOrder(data) {
-    const state = load();
-    const user = requireUser(state);
-    const quote = routeQuote(data);
-    if (!state.drones.some((drone) => canAssign(drone, quote))) throw Error('Нет свободного борта. Попробуйте позже.');
-    const timestamp = new Date().toISOString();
-    const order = {
-      ...quote, id: crypto.randomUUID(), userId: user.id, status: 'pending', droneId: null,
-      pin: String(1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 9000),
-      createdAt: timestamp, updatedAt: timestamp,
-    };
-    state.orders.unshift(order);
-    save(state);
-    return openOrder(order);
+  createBooking(data) {
+    validateRequestKey(data.requestKey);
+    return change((state) => {
+      const user = requireUser(state);
+      const previous = state.bookings.find((item) => item.userId === user.id && item.requestKey === data.requestKey);
+      if (previous) {
+        if (!sameBooking(previous, data)) throw Error('Этот запрос уже использован для другой брони.');
+        return publicBooking(previous);
+      }
+      const booking = { ...allocateBooking(state.bookings, data), id: crypto.randomUUID(),
+        userId: user.id, requestKey: data.requestKey };
+      state.bookings.push(booking);
+      return publicBooking(booking);
+    });
   },
-
-  cancelOrder(id) {
-    const state = load();
-    const order = ownedOrder(state, id);
-    cancelDelivery(order, findDrone(state, order.droneId));
-    save(state);
-  },
-
-  confirmOrder(id, pin) {
-    const state = load();
-    const order = ownedOrder(state, id);
-    confirmDelivery(order, findDrone(state, order.droneId), pin);
-    save(state);
-  },
-
-  adminSnapshot() {
-    const { orders, drones } = adminState();
-    return { orders: orders.map((order) => ({ ...order, pin: undefined })), drones };
-  },
-
-  publicFleet() {
-    const { orders, drones } = load();
-    return { time: Date.now(), flights: sharedFleet(orders, drones) };
-  },
-
-  assign(orderId, droneId) {
-    const state = adminState();
-    const order = dispatchOrder(state, orderId);
-    assignDrone(order, findDrone(state, order.droneId), findDrone(state, droneId));
-    save(state);
-  },
-
-  advance(orderId, expectedStage) {
-    const state = adminState();
-    const order = dispatchOrder(state, orderId);
-    advanceFlight(order, findDrone(state, order.droneId), expectedStage);
-    save(state);
-  },
-
-  adminCancel(orderId) {
-    const state = adminState();
-    const order = dispatchOrder(state, orderId);
-    cancelDelivery(order, findDrone(state, order.droneId));
-    save(state);
-  },
-
-  updateDrone(droneId, data) {
-    const state = adminState();
-    configureDrone(findDrone(state, droneId), data);
-    save(state);
+  bookingAction(id, action, distanceKm) {
+    return change((state) => {
+      const user = requireUser(state);
+      const booking = owned(state, user, id);
+      Object.assign(booking, bookingChanges(booking, action, state.bookings, { staff: user.role === 'admin', distanceKm }));
+      return publicBooking(booking);
+    });
   },
 };

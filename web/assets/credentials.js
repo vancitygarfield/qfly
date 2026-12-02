@@ -1,4 +1,4 @@
-export const demoDispatcher = Object.freeze({ email: 'dispatch@qfly.test', password: 'DispatchDemo24!' });
+export const demoStaff = Object.freeze({ email: 'staff@velostation.test', password: 'StationDemo24!' });
 
 export function emailAddress(value) {
   const email = typeof value === 'string' ? value.trim().toLowerCase() : '';
