@@ -1,0 +1,1 @@
+import{a as c}from"./chunk-5HY3EOWC.js";function m(l,s,t,a,h){let f=c(s,{border:4,ecc:"M"}),o=Math.floor(h/f.size),r=Math.floor(t-f.size*o/2),e=Math.floor(a-f.size*o/2),i=f.size*o;l.fillStyle="#fff",l.fillRect(r,e,i,i),l.fillStyle="#000",f.data.forEach((n,z)=>n.forEach((d,M)=>{d&&l.fillRect(r+M*o,e+z*o,o,o)}))}export{m as a};

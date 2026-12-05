@@ -1,9 +1,10 @@
 import { createHash, randomBytes, randomUUID, scrypt as derive, timingSafeEqual } from 'node:crypto';
 import { promisify } from 'node:util';
-import { emailAddress, profileFields, validatePassword } from '../web/assets/credentials.js';
+import { emailAddress, passwordChangeFields, profileFields, validatePassword } from '../web/assets/credentials.js';
 import { stationById } from '../web/assets/rentals.js';
 import { transaction } from './db.mjs';
 import { checked, HttpError, json, readJson } from './http.mjs';
+import { readMonthlyGoalMeters } from '../web/assets/monthly-goal-data.js';
 
 const scrypt = promisify(derive);
 const sessionAge = 7 * 24 * 60 * 60;
@@ -49,6 +50,10 @@ export function accounts(db, { secure = false } = {}) {
       station_id TEXT NOT NULL,
       PRIMARY KEY (user_id, station_id)
     ) STRICT;
+    CREATE TABLE IF NOT EXISTS monthly_ride_goals (
+      user_id TEXT PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+      meters INTEGER NOT NULL CHECK(meters BETWEEN 1000 AND 10000000 AND meters % 1000 = 0)
+    ) STRICT;
   `);
 
   const publicFields = 'id, email, role, name, phone, address';
@@ -61,11 +66,16 @@ export function accounts(db, { secure = false } = {}) {
   `);
   const insertSession = db.prepare('INSERT INTO sessions (token_hash, user_id, expires_at) VALUES (?, ?, ?)');
   const deleteSession = db.prepare('DELETE FROM sessions WHERE token_hash = ?');
+  const deleteUserSessions = db.prepare('DELETE FROM sessions WHERE user_id = ?');
   const purge = db.prepare('DELETE FROM sessions WHERE expires_at <= ?');
-  const saveProfile = db.prepare('UPDATE users SET name = ?, phone = ?, address = ? WHERE id = ?');
+  const saveProfile = db.prepare('UPDATE users SET name = ?, phone = COALESCE(?, phone), address = COALESCE(?, address) WHERE id = ?');
+  const savePassword = db.prepare('UPDATE users SET password_record = ? WHERE id = ? AND password_record = ?');
   const findFavorites = db.prepare('SELECT station_id FROM favorite_stations WHERE user_id = ? ORDER BY station_id');
   const addFavorite = db.prepare('INSERT INTO favorite_stations VALUES (?, ?) ON CONFLICT(user_id, station_id) DO NOTHING');
   const removeFavorite = db.prepare('DELETE FROM favorite_stations WHERE user_id = ? AND station_id = ?');
+  const readGoal = db.prepare('SELECT meters FROM monthly_ride_goals WHERE user_id = ?');
+  const saveGoal = db.prepare('INSERT INTO monthly_ride_goals VALUES (?, ?) ON CONFLICT(user_id) DO UPDATE SET meters = excluded.meters');
+  const removeGoal = db.prepare('DELETE FROM monthly_ride_goals WHERE user_id = ?');
   const favoriteStations = (userId) => findFavorites.all(userId).map(({ station_id }) => station_id);
   const publicUser = (user) => user ? { ...user, favoriteStations: favoriteStations(user.id) } : null;
 
@@ -130,9 +140,29 @@ export function accounts(db, { secure = false } = {}) {
     if (!await checkPassword(password, user?.password_record) || !user) {
       throw new HttpError(401, 'Неверный email или пароль.');
     }
-    const cookie = transaction(db, () => issue(request, user.id));
+    const cookie = transaction(db, () => {
+      if (byEmail.get(email)?.password_record !== user.password_record) throw new HttpError(401, 'Неверный email или пароль.');
+      return issue(request, user.id);
+    });
     response.setHeader('Set-Cookie', cookie);
     json(response, 200, { user: publicUser(byId.get(user.id)) });
+  }
+
+  async function changePassword(request, response) {
+    const user = requireUser(request);
+    const data = await readJson(request);
+    const { currentPassword, newPassword } = checked(() => passwordChangeFields(data));
+    const previous = byEmail.get(user.email)?.password_record;
+    if (!previous || !await checkPassword(currentPassword, previous)) throw new HttpError(422, 'Текущий пароль неверный.');
+    const replacement = await passwordRecord(newPassword);
+    const cookie = transaction(db, () => {
+      if (requireUser(request).id !== user.id) throw new HttpError(401, 'Войдите в кабинет.');
+      if (!savePassword.run(replacement, user.id, previous).changes) throw new HttpError(409, 'Пароль уже изменился. Проверьте текущий пароль.');
+      deleteUserSessions.run(user.id);
+      return issue(request, user.id);
+    });
+    response.setHeader('Set-Cookie', cookie);
+    json(response, 200, {});
   }
 
   async function router(request, response, path) {
@@ -154,11 +184,14 @@ export function accounts(db, { secure = false } = {}) {
       case 'PATCH /api/profile': {
         const user = requireUser(request);
         const data = await readJson(request);
-        const { name, phone, address } = checked(() => profileFields(data));
-        saveProfile.run(name, phone, address, user.id);
+        const { name, phone, address } = checked(() => profileFields(data, { partial: true }));
+        saveProfile.run(name, phone ?? null, address ?? null, user.id);
         json(response, 200, { user: publicUser(byId.get(user.id)) });
         return true;
       }
+      case 'PATCH /api/profile/password':
+        await changePassword(request, response);
+        return true;
       case 'PATCH /api/favorites': {
         const user = requireUser(request);
         if (user.role !== 'customer') throw new HttpError(403, 'Избранное доступно в кабинете клиента.');
@@ -169,6 +202,21 @@ export function accounts(db, { secure = false } = {}) {
         const update = saved ? addFavorite : removeFavorite;
         update.run(user.id, stationId);
         json(response, 200, { favoriteStations: favoriteStations(user.id) });
+        return true;
+      }
+      case 'GET /api/monthly-goal':
+      case 'PATCH /api/monthly-goal': {
+        const user = requireUser(request);
+        if (user.role !== 'customer') throw new HttpError(403, 'Цель доступна в кабинете клиента.');
+        if (request.method === 'GET') {
+          json(response, 200, { meters: readGoal.get(user.id)?.meters ?? null });
+          return true;
+        }
+        const data = await readJson(request);
+        const meters = checked(() => readMonthlyGoalMeters(data.meters));
+        if (meters == null) removeGoal.run(user.id);
+        else saveGoal.run(user.id, meters);
+        json(response, 200, { meters });
         return true;
       }
       default:

@@ -1,0 +1,1 @@
+function o({lat:r,lon:n},t){let e=new URL("https://www.google.com/maps/dir/");return e.search=new URLSearchParams({api:"1",destination:r+","+n,...t?{travelmode:t}:{}}).toString(),e.href}function a({lat:r,lon:n}){let t=new URL("https://www.openstreetmap.org/");return t.search=new URLSearchParams({mlat:r,mlon:n}).toString(),t.hash=`map=17/${r}/${n}`,t.href}export{o as a,a as b};

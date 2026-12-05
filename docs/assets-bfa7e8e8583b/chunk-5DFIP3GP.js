@@ -1,0 +1,1 @@
+import{T as o}from"./chunk-BP2IWITM.js";var t=({until:e})=>"\u041F\u0430\u0443\u0437\u0430 \u043F\u0440\u043E\u043A\u0430\u0442\u0430 \u0434\u043E "+o(e),a=e=>t(e)+(e.reason?" \xB7 "+e.reason:"");export{a};

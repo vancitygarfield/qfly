@@ -1,0 +1,1 @@
+var s="velostation-odometer:",i="velostation-ride-reminder:";function r(e,o){try{if(o)sessionStorage.removeItem(e+o);else for(let t of Object.keys(sessionStorage))t.startsWith(e)&&sessionStorage.removeItem(t)}catch{}}var n=e=>r(s,e),a=e=>r(i,e);export{s as a,i as b,n as c,a as d};

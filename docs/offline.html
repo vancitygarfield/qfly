@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="ru" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#11221a">
+    <title>Офлайн · Велостанция</title>
+    <script>
+      try {
+        if (localStorage.getItem('velostation-theme') === 'light') {
+          delete document.documentElement.dataset.theme;
+          document.querySelector('meta[name="theme-color"]').content = '#edf1e8';
+        }
+      } catch { /* The offline view works with browser storage disabled. */ }
+    </script>
+    <style>
+      :root { font-family: system-ui, sans-serif; color-scheme: light; color: #18291f; background: #edf1e8; }
+      * { box-sizing: border-box; }
+      [hidden] { display: none !important; }
+      body { margin: 0; }
+      main { width: min(100% - 1.5rem, 37rem); margin: 0 auto; padding: clamp(1rem, 4vh, 2.5rem) 0 2rem; }
+      header { padding: clamp(1rem, 5vw, 1.65rem); color: #f3faec; background: #17392a; border-radius: 1rem; }
+      .brand { color: #daeda4; font-size: .88rem; font-weight: 750; }
+      h1 { margin: .3rem 0 .5rem; font-size: clamp(1.65rem, 6vw, 2.4rem); line-height: 1.08; }
+      h2 { margin: 0; font-size: 1.12rem; }
+      p { margin: .4rem 0 0; line-height: 1.5; }
+      .card { padding: clamp(.85rem, 4vw, 1.2rem); margin-top: .75rem; border: 1px solid #cbd7c8; border-radius: .85rem; background: #fafff7; }
+      .tag { display: inline-block; margin: .35rem 0 0; padding: .2rem .42rem; color: #3a5742; background: #e6eedc; border-radius: .3rem; font-size: .85rem; font-weight: 720; overflow-wrap: anywhere; }
+      .muted { color: #526258; font-size: .85rem; }
+      .readings { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: .55rem; margin: .75rem 0 0; }
+      .reading { padding: .62rem; background: #eaf1e3; border-radius: .52rem; }
+      .reading[data-expired] { background: #f9eada; color: #754221; }
+      dt { font-size: .8rem; color: inherit; }
+      dd { margin: .22rem 0 0; font-size: 1.1rem; font-weight: 760; font-variant-numeric: tabular-nums; }
+      .station { margin-top: .85rem; padding-top: .75rem; border-top: 1px solid #d5dfd0; }
+      .station > strong { display: block; margin-top: .4rem; overflow-wrap: anywhere; }
+      #station-meeting { margin-top: .55rem; padding: .55rem .65rem; border-radius: .52rem; background: #eaf1e3; font-size: .86rem; }
+      #station-note { margin-top: .2rem; overflow-wrap: anywhere; white-space: pre-line; }
+      .coordinate-fields { display: flex; flex-wrap: wrap; gap: .45rem; align-items: end; margin-top: .65rem; }
+      label { flex: 1 1 10rem; font-weight: 650; font-size: .84rem; }
+      input { display: block; width: 100%; margin-top: .22rem; font: inherit; color: inherit; background: #f1f6ed; }
+      input, button { min-height: 2.75rem; padding: .43rem .65rem; border: 1px solid #b8c9b8; border-radius: .52rem; }
+      button { cursor: pointer; font: inherit; font-size: .88rem; font-weight: 730; color: #234634; background: #f3f8ef; }
+      .primary { background: #17392a; color: #f5ffed; border-color: #17392a; }
+      :focus-visible { outline: 3px solid #568461; outline-offset: 2px; }
+      .actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .9rem; margin-top: .85rem; }
+      .actions a { color: #234634; font-weight: 680; text-underline-offset: .2em; }
+      .offline-qr-action { margin-top: .8rem; }
+      .offline-qr { width: min(100% - 1rem, 27rem); max-width: none; max-height: calc(100dvh - .8rem); margin: auto; padding: clamp(.8rem,4vw,1.2rem); border: 1px solid #b8c9b8; border-radius: 1rem; color: inherit; background: #fafff7; }
+      .offline-qr, .offline-qr-action { -webkit-tap-highlight-color: transparent; }
+      .offline-qr[open] { display: grid; justify-items: center; gap: .7rem; text-align: center; }
+      .offline-qr::backdrop { background: #122c21d6; }
+      .offline-qr canvas { display: block; width: min(100%, max(8rem,calc(100dvh - 14rem)),26rem); height: auto; border-radius: .55rem; background: white; image-rendering: pixelated; forced-color-adjust: none; user-select: none; }
+      .offline-qr h2 { font-size: clamp(1.15rem,5vw,1.55rem); }
+      .offline-qr h2:focus { outline: 0; }
+      .offline-qr p { margin: 0; font-size: .9rem; overflow-wrap: anywhere; }
+      :root[data-theme="dark"] { color-scheme: dark; color: #eff7e9; background: #11221a; }
+      [data-theme="dark"] .card { background: #1a3025; border-color: #3d5849; }
+      [data-theme="dark"] .offline-qr { background: #1a3025; border-color: #698470; }
+      [data-theme="dark"] :is(.reading,#station-meeting) { background: #243d2f; }
+      [data-theme="dark"] .reading[data-expired] { color: #ffd1ab; background: #452f25; }
+      [data-theme="dark"] :is(.tag,.actions a,button) { color: #d0eba6; }
+      [data-theme="dark"] .tag { background: #324b36; }
+      [data-theme="dark"] .muted { color: #b8cdbd; }
+      [data-theme="dark"] :is(input,button) { background: #14271e; border-color: #698470; }
+      [data-theme="dark"] .primary { color: #182d23; background: #daeda4; border-color: #daeda4; }
+      [data-theme="dark"] .station { border-color: #3d5849; }
+      [data-theme="dark"] :focus-visible { outline-color: #d6ef9d; }
+      @media (max-width: 19rem) { .readings { grid-template-columns: minmax(0,1fr); } }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <span class="brand">Велостанция</span>
+        <h1 id="offline-title">Сервис недоступен</h1>
+        <p id="offline-description">Не удалось связаться с прокатом. Проверьте подключение к сети.</p>
+      </header>
+      <article id="offline-copy" class="card" aria-labelledby="copy-title" hidden>
+        <h2 id="copy-title">Данные последней проверки</h2>
+        <span class="tag" id="bike-code"></span>
+        <p class="muted" id="saved-at"></p>
+        <dl class="readings">
+          <div class="reading"><dt>Прошло с выдачи</dt><dd id="elapsed"></dd></div>
+          <div class="reading" id="deadline-box"><dt>По сохранённому тарифу</dt><dd id="deadline"></dd></div>
+        </dl>
+        <button class="primary offline-qr-action" type="button" id="offline-return-code" aria-haspopup="dialog" aria-controls="offline-qr" hidden>Показать QR для возврата</button>
+        <section class="station" aria-labelledby="offline-station-title">
+          <h2 id="offline-station-title">Станция возврата</h2>
+          <strong id="station-name"></strong>
+          <p id="station-area" class="muted"></p>
+          <div id="station-meeting" hidden><strong>Как найти станцию</strong><p id="station-note"></p></div>
+          <div class="coordinate-fields" id="coordinate-fields" hidden>
+            <label>Координаты станции<input id="station-coordinates" type="text" readonly inputmode="none"></label>
+            <button type="button" id="copy-coordinates">Скопировать</button>
+          </div>
+          <p id="coordinate-message" class="muted" role="status"></p>
+        </section>
+      </article>
+      <p class="card" id="missing-copy">Для этой поездки в текущей вкладке нет сохранённых данных.</p>
+      <div class="card">
+        <p id="connection-status" role="status"></p>
+        <div class="actions">
+          <button type="button" class="primary" id="check-connection">Проверить связь</button>
+          <a id="offline-home" href="/">На главную</a>
+        </div>
+      </div>
+    </main>
+    <dialog class="offline-qr" id="offline-qr" aria-labelledby="offline-qr-title">
+      <h2 id="offline-qr-title" tabindex="-1" autofocus>QR для возврата</h2>
+      <p id="offline-qr-code"></p>
+      <canvas aria-label="QR-код брони" role="img"></canvas>
+      <p class="muted" id="offline-qr-booking"></p>
+      <p>Покажите код сотруднику. Он проверит бронь в сервисе.</p>
+      <button type="button" id="close-offline-qr">Закрыть</button>
+    </dialog>
+    <script>
+      const byId = id => document.getElementById(id);
+      const worker = navigator.serviceWorker?.controller?.scriptURL;
+      const scope = worker ? new URL('.', worker) : new URL('.', location.href);
+      const storageKey = 'velostation-offline-ride:' + scope.pathname;
+      const route = location.hash.startsWith('#/') ? location.hash.slice(2).split('?')[0]
+        : location.pathname.slice(scope.pathname.length);
+      const id = /^booking\/([a-f0-9-]{36})\/?$/.exec(route)?.[1];
+      const astana = new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty', dateStyle: 'medium', timeStyle: 'short' });
+      const astanaDay = new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty', dateStyle: 'short' });
+      const astanaTime = new Intl.DateTimeFormat('ru-KZ', { timeZone: 'Asia/Almaty', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' });
+      const maxAge = 86_400_000;
+      const now = Date.now();
+      function readRide() {
+        try { return JSON.parse(sessionStorage.getItem(storageKey)); }
+        catch { return null; }
+      }
+      const ride = readRide();
+      const fresh = ride && Number.isFinite(ride.savedAt) && ride.savedAt <= now + 60_000 && now - ride.savedAt < maxAge;
+      const valid = id && fresh && ride.id === id && typeof ride.bikeId === 'string' &&
+        Number.isFinite(ride.start) && Number.isFinite(ride.end) && typeof ride.station?.name === 'string';
+      const copy = byId('offline-copy');
+      const empty = byId('missing-copy');
+      empty.hidden = !id || Boolean(valid);
+      byId('offline-home').href = scope.href;
+      byId('check-connection').addEventListener('click', () => {
+        const current = new URL(location.href);
+        if (id && current.pathname === new URL('offline.html', scope).pathname) {
+          const next = current.searchParams.get('routing') === 'hash' ? new URL('#/booking/' + id, scope) : new URL('booking/' + id, scope);
+          location.replace(next.href);
+        } else location.reload();
+      });
+      function updateConnection() {
+        const hasCopy = !copy.hidden;
+        byId('connection-status').textContent = hasCopy
+          ? ride.requiresStaff ? 'Возврат подтверждает сотрудник на станции. Статус можно проверить после подключения.'
+            : 'Подключитесь к сети, чтобы проверить статус и подтвердить возврат.'
+          : 'Попробуйте открыть прокат ещё раз, когда появится связь.';
+      }
+      const qrView = byId('offline-qr');
+      function prepareReturnQr() {
+        if (!ride.requiresStaff || !qrView.showModal) return;
+        const { size, bits } = ride.returnCode ?? {};
+        if (!Number.isInteger(size) || size < 29 || size > 185 || typeof bits !== 'string' || bits.length !== size * size || /[^01]/.test(bits)) return;
+        const button = byId('offline-return-code');
+        const canvas = qrView.querySelector('canvas');
+        const pixels = 6;
+        canvas.width = canvas.height = size * pixels;
+        const context = canvas.getContext('2d');
+        if (!context) return;
+        context.fillStyle = '#fff';
+        context.fillRect(0,0,canvas.width,canvas.height);
+        context.fillStyle = '#000';
+        for (let index = 0; index < bits.length; index++) {
+          if (bits[index] === '1') context.fillRect((index % size) * pixels, Math.floor(index / size) * pixels, pixels, pixels);
+        }
+        byId('offline-qr-code').textContent = ride.bikeId.toUpperCase();
+        byId('offline-qr-booking').textContent = 'Бронь № ' + id.slice(0, 8).toUpperCase();
+        let lock;
+        let attempt = 0;
+        async function keepScreen() {
+          if (!qrView.open || document.hidden || !navigator.wakeLock || lock && !lock.released) return;
+          const ticket = ++attempt;
+          try {
+            const next = await navigator.wakeLock.request('screen');
+            if (ticket === attempt && qrView.open && !document.hidden) lock = next;
+            else await next.release();
+          } catch { /* The same ticket can be shown without a screen lock. */ }
+        }
+        button.hidden = false;
+        button.addEventListener('click', () => {
+          button.focus({ preventScroll: true });
+          qrView.showModal();
+          void keepScreen();
+        });
+        byId('close-offline-qr').addEventListener('click', () => qrView.close());
+        document.addEventListener('visibilitychange', keepScreen);
+        qrView.addEventListener('close', () => {
+          attempt++;
+          void lock?.release().catch(() => {});
+          lock = undefined;
+        });
+      }
+      if (valid) {
+        byId('offline-title').textContent = 'Сохранённая поездка';
+        byId('offline-description').textContent = 'Показана офлайн-копия из этой вкладки.';
+        byId('bike-code').textContent = ride.bikeId.toUpperCase();
+        byId('saved-at').textContent = 'Сохранено ' + astana.format(ride.savedAt) + ' по Астане';
+        byId('station-name').textContent = ride.station.name;
+        byId('station-area').textContent = ride.station.area || '';
+        byId('station-area').hidden = !ride.station.area;
+        const note = typeof ride.station.note === 'string' ? ride.station.note.trim() : '';
+        byId('station-note').textContent = note;
+        byId('station-meeting').hidden = !note;
+        const { lat, lon } = ride.station;
+        if (Number.isFinite(lat) && Number.isFinite(lon) && Math.abs(lat) <= 90 && Math.abs(lon) <= 180) {
+          byId('coordinate-fields').hidden = false;
+          const coordinates = byId('station-coordinates');
+          coordinates.value = lat.toFixed(5) + ', ' + lon.toFixed(5);
+          byId('copy-coordinates').addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(coordinates.value);
+              byId('coordinate-message').textContent = 'Координаты скопированы.';
+            } catch {
+              coordinates.focus();
+              coordinates.select();
+              byId('coordinate-message').textContent = 'Координаты выделены. Скопируйте их из поля.';
+            }
+          });
+        }
+        copy.hidden = false;
+        prepareReturnQr();
+        let timer;
+        const deadline = byId('deadline');
+        const deadlineBox = byId('deadline-box');
+        const deadlineLabel = 'Возврат до ' + (astanaDay.format(ride.end) === astanaDay.format(now)
+          ? astanaTime.format(ride.end) : astana.format(ride.end));
+        function tick() {
+          const at = Date.now();
+          if (at - ride.savedAt >= maxAge) {
+            clearInterval(timer);
+            if (qrView.open) qrView.close();
+            copy.hidden = true;
+            empty.hidden = false;
+            empty.textContent = 'Сохранённые данные старше суток.';
+            byId('offline-title').textContent = 'Сервис недоступен';
+            byId('offline-description').textContent = 'Не удалось связаться с прокатом. Проверьте подключение к сети.';
+            updateConnection();
+            return;
+          }
+          const seconds = Math.floor(Math.max(0, at - ride.start) / 1000);
+          byId('elapsed').textContent = [Math.floor(seconds / 3600), Math.floor(seconds / 60) % 60, seconds % 60]
+            .map(part => String(part).padStart(2, '0')).join(':');
+          deadlineBox.toggleAttribute('data-expired', at >= ride.end);
+          const tariff = at >= ride.end ? 'Время тарифа вышло' : deadlineLabel;
+          if (deadline.textContent !== tariff) deadline.textContent = tariff;
+        }
+        tick();
+        if (!copy.hidden) timer = setInterval(tick, 1000);
+      }
+      updateConnection();
+      window.addEventListener('online', () => {
+        byId('connection-status').textContent = 'Сеть появилась. Проверьте актуальные данные поездки.';
+      });
+      window.addEventListener('offline', updateConnection);
+      window.addEventListener('pageshow', event => {
+        if (event.persisted && readRide()?.savedAt !== ride?.savedAt) location.reload();
+      });
+    </script>
+  </body>
+</html>

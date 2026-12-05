@@ -1,0 +1,1 @@
+import{la as t}from"./chunk-BP2IWITM.js";var i=(e,r)=>"/staff/bikes?"+new URLSearchParams({bike:e,...r});function a(e,r){return e.repairSince!=null?"repair":e.bookingStatus==="picked_up"?"riding":e.bookingStatus==="booked"?t(e)<=r?"reserved":"planned":"free"}export{i as a,a as b};

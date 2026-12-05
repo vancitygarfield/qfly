@@ -1,0 +1,1 @@
+async function e(r,a){if(typeof navigator.share=="function")try{return await navigator.share(r),"shared"}catch(t){if(t?.name==="AbortError")return"cancelled"}try{return await navigator.clipboard.writeText(a),"copied"}catch{return"manual"}}export{e as a};

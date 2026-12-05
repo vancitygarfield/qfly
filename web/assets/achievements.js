@@ -7,8 +7,8 @@ const definitions = [
 ];
 
 export function tripSummary(bookings) {
-  const summary = { completed: 0, timed: 0, elapsed: 0, measured: 0, meters: 0 };
-  for (const { status, pickedUpAt, returnedAt, distanceMeters } of bookings) {
+  const summary = { completed: 0, timed: 0, elapsed: 0, measured: 0, meters: 0, priced: 0, tariffTotal: 0 };
+  for (const { status, pickedUpAt, returnedAt, distanceMeters, total } of bookings) {
     if (status !== 'returned') continue;
     summary.completed++;
     if (Number.isFinite(pickedUpAt) && Number.isFinite(returnedAt) && returnedAt >= pickedUpAt) {
@@ -18,6 +18,10 @@ export function tripSummary(bookings) {
     if (hasTripDistance(distanceMeters)) {
       summary.measured++;
       summary.meters += distanceMeters;
+    }
+    if (Number.isSafeInteger(total) && total >= 0) {
+      summary.priced++;
+      summary.tariffTotal += total;
     }
   }
   return summary;
@@ -43,8 +47,8 @@ export function tripAchievementHistory(bookings) {
     const previous = { ...totals };
     totals.completed++;
     totals.meters += meters;
-    for (const { title, symbol, metric, goal } of definitions) {
-      if (previous[metric] < goal && totals[metric] >= goal) history.push({ title, symbol, earnedAt: returnedAt });
+    for (const { id, title, symbol, metric, goal } of definitions) {
+      if (previous[metric] < goal && totals[metric] >= goal) history.push({ id, title, symbol, earnedAt: returnedAt });
     }
     if (history.length === definitions.length) break;
   }

@@ -1,0 +1,17 @@
+{
+  "id": "./",
+  "name": "Велостанция",
+  "short_name": "Велостанция",
+  "description": "Велопрокат в Астане. Станции, бронирование и билеты для поездки.",
+  "lang": "ru",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#11221a",
+  "theme_color": "#11221a",
+  "icons": [
+    { "src": "velostation-icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "velostation-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "velostation-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,4 +1,4 @@
-/*
+/*!
  * uqr 0.1.3 from https://github.com/unjs/uqr
  * Source: npm package uqr@0.1.3, dist/index.mjs
  *

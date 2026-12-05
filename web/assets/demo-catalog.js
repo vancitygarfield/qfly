@@ -1,3 +1,5 @@
+import { maxGroupSize } from './booking-group-data.js';
+
 const types = {
   city: { name: 'Городской', description: 'Для парковых дорожек и поездок по городу.', price: 1500, icon: 'bike' },
   electric: { name: 'Электровелосипед', description: 'С электропомощью для длинных поездок.', price: 3000, icon: 'bolt' },
@@ -31,7 +33,7 @@ const routes = [
 ];
 
 export const demoCatalog = {
-  settings: { timeZone: 'Asia/Almaty', opensHour: 8, closesHour: 21, bookingDays: 7, durations: [1, 2, 3, 4], demo: true },
+  settings: { timeZone: 'Asia/Almaty', opensHour: 8, closesHour: 21, bookingDays: 7, durations: [1, 2, 3, 4], bookingGroupLimit: maxGroupSize, demo: true },
   types: Object.entries(types).map(([id, type]) => ({ id, ...type })),
   stations: stations.map(({ stock, ...station }) => ({ ...station, active: true })),
   bikes: stations.flatMap(({ id, stock }) => Object.entries(stock).flatMap(([type, count]) =>

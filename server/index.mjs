@@ -5,10 +5,6 @@ import { openDatabase } from './db.mjs';
 import { apiHandler, HttpError, json } from './http.mjs';
 import { accounts } from './accounts.mjs';
 import { bookingsApi } from './bookings.mjs';
-import { configureCatalog } from '../web/assets/rentals.js';
-import { demoCatalog } from '../web/assets/demo-catalog.js';
-
-configureCatalog(demoCatalog);
 
 const root = new URL('../dist/', import.meta.url);
 let frontend;

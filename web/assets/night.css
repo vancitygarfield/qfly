@@ -1,0 +1,293 @@
+@media screen {
+  html[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #11221a;
+    --paper: #1a3025;
+    --night-field: #14271e;
+    --night-raised: #243d2f;
+    --night-hover: #2e4937;
+    --line: #3d5849;
+    --ink: #eff7e9;
+    --muted: #b8cdbd;
+    --night-link: #d0eba6;
+    --night-focus: #d6ef9d;
+    --night-warn-bg: #452f25;
+    --night-warn: #ffd1ab;
+    --night-blue: #c4e5e9;
+    --night-violet: #e2d3f3;
+    --surface-shadow: 0 8px 25px #0003;
+    background: var(--page);
+    color: var(--ink);
+  }
+
+  html[data-theme="dark"] :where(.topbar,.footer,.ops-main) { background: var(--page); border-color: var(--line); }
+  html[data-theme="dark"] .topbar { background: #172b21; }
+  html[data-theme="dark"] .brand-icon { color: #173729; }
+  html[data-theme="dark"] .topnav a:is(:hover,[aria-current]) { color: var(--night-link); background: var(--night-raised); }
+  html[data-theme="dark"] :where(.eyebrow,.section-link,.bike-report-link,.first-rental-map) { color: var(--night-link); }
+  html[data-theme="dark"] .button-primary { color: #182d23; }
+  html[data-theme="dark"] .button-dark { border-color: #547260; }
+  html[data-theme="dark"] .button-outline { border-color: #698470; background: var(--night-raised); color: var(--ink); }
+  html[data-theme="dark"] .button-outline:hover { background: var(--night-hover); }
+  html[data-theme="dark"] :is(.footer-install,.theme-toggle):not(.ops-user .theme-toggle) { color: var(--night-link); background: var(--night-raised); border-color: #698470; }
+  html[data-theme="dark"] .theme-toggle[aria-pressed="true"] { box-shadow: inset 0 0 0 1px var(--night-link); }
+  html[data-theme="dark"] :where(a,button,input,select,textarea,summary):focus-visible { outline-color: var(--night-focus); }
+  html[data-theme="dark"] :where(input,select,textarea) { background-color: var(--night-field); color: var(--ink); border-color: #5e7c69; }
+  html[data-theme="dark"] :where(input,textarea)::placeholder { color: #9fb4a8; opacity: 1; }
+  html[data-theme="dark"] select {
+    background-image: linear-gradient(45deg,transparent 50%,#c4d9c5 50%),linear-gradient(135deg,#c4d9c5 50%,transparent 50%);
+  }
+  html[data-theme="dark"] :where(.feature-icon,.home-points .icon,.station-card-icon,.home-stock-pin,.favorite-pin) { color: var(--night-link); background-color: var(--night-hover); }
+  html[data-theme="dark"] :where(.form-message,.history-date-error) { color: #ffc8ad; }
+  html[data-theme="dark"] :where(.card,.ops-panel,.rental-dialog,.frame-label,.pickup-display,.history-body,.fleet-station) { background-color: var(--paper); color: var(--ink); border-color: var(--line); }
+
+  html[data-theme="dark"] .home-stock { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .home-stock-card:hover { background: var(--night-hover); border-color: #7b9679; }
+  html[data-theme="dark"] .public-status-inner { color: var(--night-warn); background: var(--night-warn-bg); border-color: #916548; }
+  html[data-theme="dark"] :is(.home-stock-heading [data-home-stock-total],.home-stock-toolbar button,.home-stock-card > .icon) { color: var(--night-link); }
+  html[data-theme="dark"] .home-stock-toolbar button:hover { background: var(--night-hover); }
+  html[data-theme="dark"] .home-stock-count { color: var(--night-link); background: #324b36; }
+  html[data-theme="dark"] .home-stock[data-stock-state]:not([data-stock-state="current"]) .home-stock-count { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] .home-stock[data-stock-state="error"] [data-home-stock-status] { color: var(--night-warn); }
+  html[data-theme="dark"] .home-routes { background: #192e23; }
+  html[data-theme="dark"] .home-route-card { background: #294232; color: var(--ink); }
+  html[data-theme="dark"] .home-route-card:hover { background: #35523b; }
+  html[data-theme="dark"] .home-route-info p { color: var(--muted); }
+  html[data-theme="dark"] :is(.home-route-info .route-metrics,.route-display .route-metrics,.route-choice .route-metrics) > span { color: var(--night-link); }
+
+  html[data-theme="dark"] :is(.faq-group h2,.route-scrubber,.route-preview,.station-display,.map-selection,.scanner-assist-panel,.checkout-alternative-list li) { background: var(--night-raised); color: var(--ink); border-color: var(--line); }
+  html[data-theme="dark"] .faq-group h2 span { background: var(--night-hover); color: var(--night-link); }
+  html[data-theme="dark"] :is(.faq-answer a,.help-links a,.scan-help-link,.price-group-note .icon) { color: var(--night-link); }
+  html[data-theme="dark"] .faq details[open] { background: var(--night-field); }
+  html[data-theme="dark"] :is(.faq summary:hover,.help-clear:hover) { background: var(--night-hover); }
+  html[data-theme="dark"] .faq summary::after { border-color: var(--night-link); }
+  html[data-theme="dark"] .help-search-field { color: var(--ink); background: var(--night-field); border-color: #7d9a79; }
+  html[data-theme="dark"] .help-search-field input { color: var(--ink); }
+  html[data-theme="dark"] :is(.station-card,.route-card) { color: var(--ink); background-color: var(--paper); }
+  html[data-theme="dark"] :is(.station-card,.route-card):hover { background-color: var(--night-raised); }
+  html[data-theme="dark"] :is(.station-card,.route-card)[aria-pressed="true"] { background-color: var(--night-hover); border-color: #84a381; }
+  html[data-theme="dark"] :is(.route-card[aria-pressed="true"] .route-preview,.station-card[aria-pressed="true"] .station-card-icon) { background-color: #3b5d43; }
+  html[data-theme="dark"] :is(.station-distance,.route-count,.station-counts,.scanner-station,.route-selection > div a,.route-share-status,.route-scrubber-actions p,.route-scrubber summary .icon) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.route-count,.station-counts) { background: #344f3b; }
+  html[data-theme="dark"] :is(.route-scrubber-body label,.route-note,.route-selection > div span) { color: var(--muted); }
+  html[data-theme="dark"] .routes-page .selection-metrics > span { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .route-related-panel { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.route-start-body,.station-routes) a { color: var(--night-link); }
+  html[data-theme="dark"] .route-scrubber-body { border-color: var(--line); }
+  html[data-theme="dark"] .route-scrubber input { background: transparent; }
+  html[data-theme="dark"] .gpx-drop { background: var(--night-raised); border-color: #789281; }
+  html[data-theme="dark"] .gpx-drop[data-dragging] { background: var(--night-hover); }
+  html[data-theme="dark"] .gpx-trace { stroke: #a0cfab; }
+  html[data-theme="dark"] :is(.gpx-start,.gpx-map-key i) { fill: #7dbb8d; background: #7dbb8d; }
+  html[data-theme="dark"] :is(.gpx-end,.gpx-map-key span + span i) { fill: #f19d75; background: #f19d75; }
+  html[data-theme="dark"] .route-budget { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.route-budget h3 .icon,.route-budget-controls label) { color: var(--night-link); }
+  html[data-theme="dark"] .route-budget-results > div { background: var(--night-field); }
+  html[data-theme="dark"] .route-budget-results > div:nth-child(2) { background: #38533d; color: var(--night-link); }
+  html[data-theme="dark"] .route-daylight { color: var(--night-warn); background: var(--night-warn-bg); border-color: #916548; }
+  html[data-theme="dark"] .station-card.is-unavailable .station-counts { background: #33443a; color: var(--muted); }
+  html[data-theme="dark"] .station-card.has-unknown-stock .station-counts { background: #33443a; color: var(--muted); }
+  html[data-theme="dark"] .nearby-button .icon { color: var(--night-link); }
+  html[data-theme="dark"] .nearby-status { color: var(--night-link); background: #2a4131; }
+  html[data-theme="dark"] .station-alternatives :is(button,a) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .station-alternatives :is(button,a):hover { background: var(--night-hover); border-color: #77947a; }
+  html[data-theme="dark"] :is(.station-page:is([data-availability-state="offline"],[data-availability-state="error"]) .slot-caption,.station-card.has-cached-stock .station-counts,.selection-availability.has-cached-stock) {
+    color: #f5d7a2; background: #463923;
+  }
+  html[data-theme="dark"] :is(.station-display button,.slot-caption,.station-selected-price,.station-stock-filter) { color: var(--night-link); }
+  html[data-theme="dark"] .station-stock-filter:has(input:checked:not(:disabled)) { color: var(--night-link); background-color: var(--night-hover); border-color: #84a381; }
+  html[data-theme="dark"] .station-favorite-filter:has(input:checked) { color: #ffd8e4; background-color: #47303b; border-color: #aa7d8d; }
+  html[data-theme="dark"] .favorite-button { color: #a7c8a8; background-color: var(--night-raised); border-color: #688775; }
+  html[data-theme="dark"] .favorite-button:hover { background-color: var(--night-hover); }
+  html[data-theme="dark"] :is(.favorite-button[aria-pressed="true"],.favorite-station-card .favorite-button) { color: #ffb8ce; background-color: #47303b; border-color: #aa7d8d; }
+  html[data-theme="dark"] .station-display button[aria-pressed="true"] { background: var(--night-hover); color: var(--ink); }
+  html[data-theme="dark"] :is(.price-controls,.period-options,.rate-table thead,.rate-table tbody tr:nth-child(even)) { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .period-options label span { color: var(--muted); }
+  html[data-theme="dark"] .period-options label:hover span { background: var(--night-hover); }
+  html[data-theme="dark"] .period-options input:checked + span { color: #182d23; background: var(--accent); }
+  html[data-theme="dark"] .period-options input:focus-visible + span { outline-color: var(--night-focus); }
+  html[data-theme="dark"] .rate-table tbody tr[aria-current="true"] { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] :is(.station-nav-close,.station-nav-address) { background: var(--night-raised); border-color: var(--line); color: var(--ink); }
+  html[data-theme="dark"] .station-nav-address label { color: var(--night-link); }
+  html[data-theme="dark"] :is(.map-controls button,.map-retry,.map-scheme-label) { color: #e3efd9; background: #213a2c; border-color: #73927b; }
+  html[data-theme="dark"] .map-stage[data-local-context] .map-scheme { background-color: #233830; background-image: none; }
+  html[data-theme="dark"] .map-context-parks { fill: #345545; stroke: #52725a; }
+  html[data-theme="dark"] .map-context-banks { fill: #2b5064; stroke: #466f88; }
+  html[data-theme="dark"] .map-context-channels { stroke: #5f8da1; }
+  html[data-theme="dark"] .map-context-roads { stroke: #697b69; }
+  html[data-theme="dark"] .map-context-streets { stroke: #4d6859; }
+  html[data-theme="dark"] .map-context-credit { color: #d3e8d1; background: #1e3329; }
+  html[data-theme="dark"] .map-stage :is(.route-trace,.track-line) { stroke: #9dcca4; }
+  html[data-theme="dark"] :is(.map-controls button,.map-retry):hover { background: #385341; }
+  html[data-theme="dark"] :is(.station-pin.is-selected,.station-pin[aria-pressed="true"]) { color: #213428; }
+
+  html[data-theme="dark"] :is(.bike-studio,.bike-studio-close,.bike-studio-controls button,.bike-studio-parts button) { background: var(--night-raised); color: var(--ink); border-color: #5e7b68; }
+  html[data-theme="dark"] :is(.bike-studio header p,.bike-studio-note) { color: var(--muted); }
+  html[data-theme="dark"] .bike-studio-parts p { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .bike-studio-modes { background: var(--paper); }
+  html[data-theme="dark"] .bike-studio-modes button[aria-pressed="true"] { background: var(--night-hover); color: var(--night-link); border-color: #84a381; }
+  html[data-theme="dark"] .bike-studio-controls [data-studio-auto][aria-pressed="true"] { background: var(--night-hover); color: var(--night-link); border-color: #84a381; }
+  html[data-theme="dark"] .bike-studio footer strong { color: var(--night-link); }
+  html[data-theme="dark"] .bike-studio-parts button[aria-pressed="true"] { background: #38533d; border-color: #9bb797; color: var(--night-link); }
+  html[data-theme="dark"] .bike-studio-parts button:hover { border-color: var(--night-focus); }
+
+  html[data-theme="dark"] :is(.scan-number-jump,.auth-alternate a,.auth-recover-link,.profile-exit,.account-menu a,.account-menu button,.account-shortcuts button,.account-shortcuts a) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.scan-status,.auth-heading p,.auth-alternate,.staff-demo) { color: var(--muted); }
+  html[data-theme="dark"] :is(.scanner-card[data-scan-state="error"] .scan-status,.scan-manual input[aria-invalid="true"],.schedule-repeat-notice,.auth-notice) { color: var(--night-warn); background: var(--night-warn-bg); border-color: #916548; }
+  html[data-theme="dark"] .email-confirm-body .auth-notice { color: var(--night-link); background: var(--night-hover); border-color: #86a47b; }
+  html[data-theme="dark"] .scanner-card[data-scan-state="pending"] .scan-status { color: var(--night-link); }
+
+  html[data-theme="dark"] :is(.schedule-section-title,.summary-price,.booking-quantity) { border-color: var(--line); }
+  html[data-theme="dark"] :is(.schedule-sections .rental-bike,#bike-checkout .rental-bike,.tariff-face,.slot-group,.schedule-stock) { background: var(--night-raised); color: var(--ink); border-color: var(--line); }
+  html[data-theme="dark"] :is(.tariff-face strong,.slot-choice strong) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.tariff-option input:checked + .tariff-face,.slot-choice,.schedule-stock[data-stock-state="available"]) { color: var(--night-link); background: #2d4835; border-color: #7e9c73; }
+  html[data-theme="dark"] .slot-choice:hover { background: #3a5942; }
+  html[data-theme="dark"] .slot-choice[aria-current="time"] { color: var(--night-link); background: #3a5942; border-color: #a3bd8c; box-shadow: inset 0 0 0 1px #a3bd8c; }
+  html[data-theme="dark"] :is(.booking-day > span,.schedule-all-days) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.booking-day small,.schedule-all-days summary) { color: var(--muted); }
+  html[data-theme="dark"] .booking-day:hover > span { background: var(--night-hover); }
+  html[data-theme="dark"] .booking-day input:checked + span, html[data-theme="dark"] .booking-day input:checked + span small { color: #1b3123; background: var(--accent); border-color: var(--accent); }
+  html[data-theme="dark"] .booking-day input:focus-visible + span { outline-color: var(--night-focus); }
+  html[data-theme="dark"] :is(.slot-choice small,.slot-group > strong small) { color: var(--muted); }
+  html[data-theme="dark"] .schedule-stock:is([data-stock-state=unavailable],[data-stock-state=error]) { background: var(--night-warn-bg); color: var(--night-warn); }
+
+  html[data-theme="dark"] :is(.checkout-frame,.checkout-tariff-hint,.tariff-duration,.checkout-return-estimate) { color: var(--muted); }
+  html[data-theme="dark"] :is(.checkout-station-name,.checkout-return-estimate time,.auth-password button) { color: var(--night-link); }
+  html[data-theme="dark"] .quick-tariff { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .quick-tariff:hover, html[data-theme="dark"] .quick-tariff[data-preferred-tariff] { background: var(--night-hover); border-color: #8ba981; }
+  html[data-theme="dark"] :is(.quick-tariff strong,.checkout-alternative-list strong) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.quick-tariff-action,.checkout-alternatives summary,.checkout-alternatives-body > a) { color: var(--night-link); border-color: var(--line); }
+  html[data-theme="dark"] .checkout-alternatives { background: var(--night-raised); border-color: var(--line); }
+
+  html[data-theme="dark"] :is(.account-shortcuts button,.account-shortcuts a,.mileage-metrics button,.favorite-station-card .favorite-book) { background: var(--night-raised); border-color: #62806a; }
+  html[data-theme="dark"] :is(.account-shortcuts button,.account-shortcuts a,.mileage-metrics button,.favorite-station-card .favorite-book):hover { background: var(--night-hover); }
+  html[data-theme="dark"] :is(.account-favorites > header a,.monthly-goal p strong,.mileage-reading strong,.mileage-metrics button) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.monthly-goal,.trip-chart-empty,.favorite-stock-tools,.previous-trip,.booking-archive,.mileage-empty,.mileage-trips) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.monthly-goal p,.mileage-undated,.trip-chart-empty,.previous-trip h2,.previous-trip p) { color: var(--muted); }
+  html[data-theme="dark"] .monthly-goal-ring { background: conic-gradient(#b4d88f var(--goal-progress), #526955 0); }
+  html[data-theme="dark"] .monthly-goal-ring span { color: var(--night-link); background: var(--night-field); }
+  html[data-theme="dark"] :is(.achievement-card,.achievement-history-row,.favorite-availability,.profile-security,.station-meeting) { border-color: var(--line); }
+  html[data-theme="dark"] .achievement-card .feature-icon { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] :is(.archive-period,.mileage-switch,.mileage-breakdown > div,.mileage-trip,.achievement-history-row.latest-award) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .mileage-comparison { background: var(--night-raised); }
+  html[data-theme="dark"] .mileage-comparison [data-mileage-difference] { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .mileage-period-range button { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .mileage-period-range button:hover:enabled { background: var(--night-hover); border-color: #8ba381; }
+  html[data-theme="dark"] :is(.archive-count,.mileage-trips h4,.mileage-tick,.mileage-trip > span:nth-child(2)) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.mileage-trip:hover,.mileage-bucket:hover,.mileage-bucket[aria-pressed="true"],.mileage-metrics button[aria-pressed="true"],.mileage-switch button:hover,.mileage-switch button[aria-pressed="true"]) { color: var(--night-link); background: var(--night-hover); border-color: #8ba381; }
+  html[data-theme="dark"] .mileage-switch button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px #8ba381; }
+  html[data-theme="dark"] .mileage-bucket[aria-pressed="true"] .mileage-column span { background: #a5c57e; }
+  html[data-theme="dark"] :is(.mileage-trip time,.mileage-trip .mileage-trip-missing,.achievement-history-date) { color: var(--muted); }
+  html[data-theme="dark"] :is(.achievement-progress progress,.mileage-track) { background-color: var(--night-field); }
+  html[data-theme="dark"] :is(.profile-saved,.upcoming-booking,.ride-extension-options label) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.upcoming-info strong,.profile-saved,.ride-extension-options strong) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.upcoming-info p,.profile-security p) { color: var(--muted); }
+
+  html[data-theme="dark"] :is(.ride-return-instructions,.ride-return summary:hover,.track-readings,.station-meeting,.trip-result-metrics,.ticket-instruction,.group-overview dl > div) { background: var(--night-raised); border-color: var(--line); color: var(--ink); }
+  html[data-theme="dark"] .group-progress { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .group-progress dl > div { border-color: var(--line); }
+  html[data-theme="dark"] :is(.ride-return-instructions a,.ride-return-map-label,.ride-return-distance button,.trip-result-metrics dd) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.trip-result-metrics dt,.track-readings dt,.track-map-key,.ticket-instruction p) { color: var(--muted); }
+  html[data-theme="dark"] .trip-return-status { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .trip-return-status.returned-late { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] .trip-share-preview { background: var(--night-field); }
+  html[data-theme="dark"] :is([data-signal="stale"],[data-signal="offline"]) .track-readings { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] :is(.booking-sync,.ride-return-network) { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] .booking-sync[data-state="confirmed"] { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .handover-frame-camera summary { color: var(--night-link); }
+  html[data-theme="dark"] .handover-frame[data-frame-check-state="match"] :is(.handover-frame-feedback, [data-frame-summary]) { color: var(--night-link); background: var(--night-hover); }
+  html[data-theme="dark"] .handover-frame[data-frame-check-state="mismatch"] :is(.handover-frame-feedback, [data-frame-summary]) { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] [data-signal="paused"] .track-readings { color: var(--night-blue); background: #273a41; }
+  html[data-theme="dark"] .track-demo { color: var(--night-violet); background: #3b314a; }
+  html[data-theme="dark"] .track-follow[aria-pressed="true"] { color: var(--night-link); background: #38533d; }
+  html[data-theme="dark"] :is(.phone-trace,.phone-trace-map) { background: var(--night-field); border-color: var(--line); }
+  html[data-theme="dark"] :is(.phone-trace summary,.phone-trace-key .icon,.ride-odometer .feature-icon,.odometer-reading strong,.ride-odometer[data-odometer-state="recording"] .odometer-reading p) { color: var(--night-link); }
+  html[data-theme="dark"] .ride-odometer header .feature-icon { background: var(--night-hover); color: var(--night-link); }
+  html[data-theme="dark"] .ride-odometer:is([data-odometer-state="stale"],[data-odometer-state="weak"],[data-odometer-state="denied"]) .odometer-reading p { color: var(--night-warn); }
+  html[data-theme="dark"] .phone-trace-line { stroke: #a5d788; }
+  html[data-theme="dark"] .phone-trace-key i { background: #7cc4ff; }
+  html[data-theme="dark"] .phone-trace-phone { fill: #7cc4ff; stroke: #13251d; }
+  html[data-theme="dark"] .phone-trace[data-signal="last"] .phone-trace-phone { fill: #a8b9c2; }
+  html[data-theme="dark"] [data-ticket-phase="overdue"] .ticket-instruction { color: var(--night-warn); background: var(--night-warn-bg); }
+  html[data-theme="dark"] :is([data-ticket-phase="expired"],[data-ticket-phase="cancelled"]) .ticket-instruction { color: var(--muted); background: var(--night-raised); }
+
+  html[data-theme="dark"] :is(.fleet-tools label,.fleet-repair-form label,.ops-search .icon,.history-rider a) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.ops-queue-filters button,.ops-period,.ops-count,.shift-plan-totals div,.history-extra,.fleet-bike-body,.repair-entry,.fleet-move-form,.fleet-move-history,.ops-empty,.ops-report-empty) { color: var(--ink); background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.ops-queue-filters button[aria-pressed="true"],.ops-period button[aria-pressed="true"]) { color: var(--night-link); background: var(--night-hover); border-color: #89a483; }
+  html[data-theme="dark"] :is(.ops-queue-filters strong,.ops-period button:hover,.ops-record-icon,.fleet-bike-icon) { color: var(--night-link); background: var(--night-field); }
+  html[data-theme="dark"] :is(.ops-shift-head .button-outline,.ride-display-screen .button-outline) { background: #ffffff08; border-color: #b8d8be85; }
+  html[data-theme="dark"] :is(.ops-shift-head .button-outline:hover,.ride-display-screen .button-outline:hover) { background: #ffffff1c; }
+  html[data-theme="dark"] .ride-display-screen button[aria-pressed="true"] { color: #193927; background: var(--accent); border-color: var(--accent); }
+  html[data-theme="dark"] .ride-reminder-settings label:has(input:checked) { color: var(--night-link); background: var(--night-hover); border-color: #89a67a; }
+  html[data-theme="dark"] .ride-alert { color: #ffdfae; background: #423521; border-color: #ab8b59; }
+  html[data-theme="dark"] .ride-alert[data-phase="overdue"] { color: #ffd1bc; background: #4a2d25; border-color: #a4705e; }
+  html[data-theme="dark"] .ride-alert .ride-alert-icon { background: #ffffff12; }
+  html[data-theme="dark"] :is(.fleet-station-count,.fleet-row + .fleet-row,.ops-queue li,.history-applied,.history-record[open],.history-record > summary:hover) { border-color: var(--line); }
+  html[data-theme="dark"] :is(.fleet-station > summary:hover,.history-record[open],.history-record > summary:hover,.fleet-bike-card > summary:hover,.repair-entry > summary:hover) { color: var(--ink); background: var(--night-hover); }
+
+  html[data-theme="dark"] .fleet-station :is(.fleet-breakdown,.fleet-station-name small,.fleet-detail,.repair-title small) { color: var(--muted); }
+  html[data-theme="dark"] :is(.fleet-station-pause,.fleet-row[data-kind="repair"] .fleet-detail,.repair-message) { color: var(--night-warn); }
+  html[data-theme="dark"] .fleet-station-pause { background: var(--night-warn-bg); }
+  html[data-theme="dark"] :is(.fleet-label-button,.repair-tools input,.fleet-repair-form form,.fleet-repair-form textarea,.fleet-labels-dialog [data-labels-list]) { background: var(--night-field); color: var(--ink); border-color: var(--line); }
+  html[data-theme="dark"] :is(.fleet-results [data-fleet-reset],.fleet-actions a,.fleet-move-form summary,.fleet-move-history summary,.repair-history summary) { color: var(--night-link); }
+  html[data-theme="dark"] .fleet-activity { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .fleet-activity-metrics div { background: var(--night-field); border-color: var(--line); }
+  html[data-theme="dark"] :is(.fleet-activity h3 .icon,.fleet-activity-metrics dd,.fleet-activity-bottom a,.fleet-activity-chart li > :is(a,div)) { color: var(--night-link); }
+  html[data-theme="dark"] .fleet-activity-chart li > :is(a,div) > span[aria-hidden] { background: var(--night-field); }
+  html[data-theme="dark"] .fleet-activity-chart i { background: #9abd7f; }
+  html[data-theme="dark"] .fleet-activity-chart a:hover { background: var(--night-hover); border-color: #86a47b; }
+  html[data-theme="dark"] :is(.fleet-workshop header .feature-icon,.fleet-release-context) { background: var(--night-warn-bg); color: var(--night-warn); }
+  html[data-theme="dark"] .fleet-workshop dl > div { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] .fleet-workshop dd button { color: var(--night-link); }
+  html[data-theme="dark"] .fleet-map-selection { background: var(--night-raised); }
+  html[data-theme="dark"] .fleet-map-selection li .icon { color: var(--night-link); }
+  html[data-theme="dark"] .fleet-map-choices summary { color: var(--night-link); }
+  html[data-theme="dark"] .fleet-map-choices button[aria-pressed="true"] { background: var(--night-hover); border-color: #84a381; }
+  html[data-theme="dark"] .ops-return-table button { color: var(--ink); background: var(--night-field); border-color: var(--line); }
+  html[data-theme="dark"] .ops-return-table [data-traffic="0"] { color: var(--muted); }
+  html[data-theme="dark"] .ops-return-table [data-traffic="1"] { background: #294337; }
+  html[data-theme="dark"] .ops-return-table [data-traffic="2"] { background: #365643; }
+  html[data-theme="dark"] .ops-return-table [data-traffic="3"] { background: #486b4e; }
+  html[data-theme="dark"] .ops-return-table button:is(:hover,[aria-pressed="true"]) { color: #f2fde5; border-color: #bdd697; box-shadow: inset 0 0 0 1px #bdd697; }
+  html[data-theme="dark"] :is(.history-ids summary,.history-times dt,.ops-report-filters label,.ops-trend-point,.ops-interval-history,.shift-event time,.shift-event > .icon,.shift-hour h3,.ops-station-pick,.ops-all-stations) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.ops-title:not(.ops-shift-title) p,.ops-report-date,.ops-freshness,.ops-trend-label,.ops-interval small,.ops-interval time,.ops-ranking-label,.shift-plan-totals dt) { color: var(--muted); }
+  html[data-theme="dark"] :is(.ops-interval,.ops-ranking tbody tr,.shift-event,.ops-booking-stations li,.history-times > div,.ops-stations,.ops-record-body) { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.shift-event:hover,.ops-trend-point:hover,.ops-trend-point[aria-pressed="true"],.ops-stations button:hover,.ops-stations button[aria-pressed="true"]) { background: var(--night-hover); border-color: #77947a; }
+  html[data-theme="dark"] .shift-load { --load-pickup: #accb8a; --load-return: #81b9c9; --load-expected: #d6b06f; --load-expected-light: #6d522c; background: var(--night-raised); }
+  html[data-theme="dark"] .shift-load-hour { color: var(--ink); background: var(--paper); border-color: #6a8573; }
+  html[data-theme="dark"] .shift-load-hour:hover { background: var(--night-hover); border-color: #9bb797; }
+  html[data-theme="dark"] .shift-load-bars { background: #324638; }
+  html[data-theme="dark"] .shift-load-urgent .button[data-load-hour="late"] { color: var(--night-warn); background: var(--night-warn-bg); border-color: #916548; }
+  html[data-theme="dark"] :is(.shift-plan-totals dd,.ops-booking-stations dd,.ops-record-facts dd) { color: var(--ink); }
+  html[data-theme="dark"] :is(.ops-trend-track,.ops-filter-note) { border-color: var(--line); }
+  html[data-theme="dark"] .ops-trend-track { background: #2e4637; }
+  html[data-theme="dark"] .ops-trend-point[aria-pressed="true"] i { background: #a5c87c; }
+  html[data-theme="dark"] :is(.ops-stations p,.ops-bike small,.ops-timing small,.ops-footnote,.ops-record-body > a) { color: var(--muted); }
+  html[data-theme="dark"] .ops-stations button { color: var(--ink); }
+  html[data-theme="dark"] .ops-stations h2 { color: var(--ink); }
+  html[data-theme="dark"] .ops-focus { --focus-tint: #2a4733; --focus-line: #759977; --focus-tone: var(--night-link); }
+  html[data-theme="dark"] .ops-focus[data-kind="overdue"] { --focus-tint: var(--night-warn-bg); --focus-line: #8f644e; --focus-tone: var(--night-warn); }
+  html[data-theme="dark"] .ops-focus[data-kind="soon"] { --focus-tint: #3c3422; --focus-line: #8e7949; --focus-tone: #f7e0a9; }
+  html[data-theme="dark"] .ops-focus-icon { background: #ffffff0d; }
+
+  html[data-theme="dark"] :is(.history-figures .history-late,.profile-password-dialog .form-message:not(:empty),.station-pause-message,.ops-notice) { color: var(--night-warn); background: var(--night-warn-bg); border-color: #785641; }
+  html[data-theme="dark"] :is(.ops-freshness[data-state="stale"],.fleet-note) { color: var(--night-warn); }
+  html[data-theme="dark"] :is(.station-directory-results button,.staff-station-links a,.staff-station-fleet a,.station-editor-preview summary,.station-load-current) { color: var(--night-link); }
+  html[data-theme="dark"] :is(.staff-station-fleet div,.station-editor-preview,.staff-station-details code,.staff-station-state) { background: var(--night-raised); border-color: var(--line); color: var(--muted); }
+  html[data-theme="dark"] .staff-station-state[data-active="true"] { background: var(--night-hover); color: var(--night-link); }
+  html[data-theme="dark"] :is(.staff-station-state[data-paused="true"],.station-pause-summary) { background: var(--night-warn-bg); color: var(--night-warn); }
+  html[data-theme="dark"] .station-editor-instructions textarea { color: var(--ink); background: var(--night-field); border-color: #698470; }
+  html[data-theme="dark"] :is(.bike-report-summary,.bike-report-result) { background: var(--night-raised); border-color: var(--line); }
+  html[data-theme="dark"] :is(.report-filters [aria-current],.bike-report-result > a,.report-clear-bike) { color: var(--night-link); }
+  html[data-theme="dark"] .report-filters [aria-current] { background: var(--night-hover); border-color: #89a483; }
+  html[data-theme="dark"] :is(.bike-report-card textarea,.report-repair-form textarea) { color: var(--ink); background: var(--night-field); border-color: #698470; }
+  html[data-theme="dark"] :is(.report-transfer-form,.report-assignee) { background: #273a41; border-color: #507486; color: var(--night-blue); }
+  html[data-theme="dark"] :is(.report-transfer-form summary,.report-assignee small) { color: var(--night-blue); }
+  html[data-theme="dark"] .report-repair-form { background: var(--night-warn-bg); border-color: #8f654e; }
+  html[data-theme="dark"] .report-repair-form summary { color: var(--night-warn); }
+  html[data-theme="dark"] .report-repair-form summary:hover { background: #583c2f; }
+
+  /* QR artwork retains a light field against the dark interface. */
+  html[data-theme="dark"] :is(.pickup-qr,[data-large-qr],.frame-label img) { background: white; color: #11251c; }
+  html[data-theme="dark"] :is(.pickup-trigger,.frame-label-actions,.pickup-number,.pickup-frame) { background-color: var(--night-raised); border-color: var(--line); color: var(--ink); }
+}

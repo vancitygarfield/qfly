@@ -29,19 +29,22 @@ function showNotice(slot, milestones) {
   card.innerHTML = `<span class="achievement-notice-emblem">${icon(symbol)}</span>
     <div class="achievement-notice-copy">
       <p>${title}</p>
-      ${milestones.map(({ title: achievement }) => `<strong>${achievement}</strong>`).join('')}
+      ${milestones.map(({ id, title: achievement }) => `<button type="button" class="notice-award" aria-controls="award-${id}"
+        aria-label="Показать в истории награду «${achievement}»">${achievement} ${icon('arrow')}</button>`).join('')}
     </div>
-    <button type="button" aria-label="Закрыть уведомление">×</button>`;
-  const close = card.querySelector('button');
+    <button type="button" class="notice-close" aria-label="Закрыть уведомление"><span aria-hidden="true">×</span></button>`;
+  const close = card.querySelector('.notice-close');
+  const announcement = document.querySelector('[data-achievement-announcement]');
   const canHover = window.matchMedia('(hover: hover)').matches;
   let timer;
   function dismiss() {
     clearTimeout(timer);
     card.remove();
+    if (!slot.childElementCount) announcement.textContent = '';
   }
   function schedule() {
     clearTimeout(timer);
-    if (!(canHover && card.matches(':hover')) && !card.contains(document.activeElement)) {
+    if (card.isConnected && !(canHover && card.matches(':hover')) && !card.contains(document.activeElement)) {
       timer = setTimeout(dismiss, 8_000);
     }
   }
@@ -50,6 +53,15 @@ function showNotice(slot, milestones) {
     dismiss();
     if (wasFocused) document.querySelector('main')?.focus({ preventScroll: true });
   });
+  card.querySelector('.achievement-notice-copy').addEventListener('click', event => {
+    const button = event.target.closest('.notice-award');
+    if (!button) return;
+    const row = document.getElementById(button.getAttribute('aria-controls'));
+    if (!row) return;
+    dismiss();
+    row.focus({ preventScroll: true });
+    row.scrollIntoView({ block: 'center' });
+  });
   card.addEventListener('pointerenter', (event) => {
     if (canHover && event.pointerType !== 'touch') clearTimeout(timer);
   });
@@ -57,9 +69,9 @@ function showNotice(slot, milestones) {
   card.addEventListener('focusin', () => clearTimeout(timer));
   card.addEventListener('focusout', () => queueMicrotask(schedule));
   slot.append(card);
-  document.querySelector('[data-achievement-announcement]').textContent =
-    title + '. ' + milestones.map(({ title }) => title).join('. ') + '.';
+  announcement.textContent = title + '. ' + milestones.map(({ title }) => title).join('. ') + '.';
   schedule();
+  return dismiss;
 }
 
 export function mountAchievementNotices(root, userId, { bookings, milestones }, onUnlock) {
@@ -70,6 +82,7 @@ export function mountAchievementNotices(root, userId, { bookings, milestones }, 
     bookings.some((booking) => ['booked', 'picked_up'].includes(bookingState(booking)));
   let disposed = false;
   let refreshing = false;
+  let dismissNotice;
 
   function announce() {
     if (!earned.length || disposed || document.hidden) return;
@@ -89,7 +102,7 @@ export function mountAchievementNotices(root, userId, { bookings, milestones }, 
       for (const { id } of fresh) seen.add(id);
       inMemory.set(key, seen);
       save(key, [...seen]);
-      if (fresh.length) showNotice(slot, fresh);
+      if (fresh.length) dismissNotice = showNotice(slot, fresh);
     };
     if (navigator.locks) void navigator.locks.request(key, claim).catch(claim);
     else claim();
@@ -117,6 +130,7 @@ export function mountAchievementNotices(root, userId, { bookings, milestones }, 
   const timer = shouldRefresh ? setInterval(refresh, 12_000) : undefined;
   return () => {
     disposed = true;
+    dismissNotice?.();
     clearInterval(timer);
     document.removeEventListener('visibilitychange', checkVisible);
   };

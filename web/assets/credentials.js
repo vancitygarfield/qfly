@@ -15,12 +15,22 @@ export function validatePassword(value) {
   return value;
 }
 
-export function profileFields(data) {
+export function passwordChangeFields(input) {
+  const currentPassword = validatePassword(input.currentPassword);
+  const newPassword = validatePassword(input.newPassword);
+  if (currentPassword === newPassword) throw Error('Выберите пароль, который отличается от текущего.');
+  return { currentPassword, newPassword };
+}
+
+export function profileFields(data, { partial = false } = {}) {
   const name = typeof data.name === 'string' ? data.name.trim() : '';
   const phone = typeof data.phone === 'string' ? data.phone.trim() : '';
   const address = typeof data.address === 'string' ? data.address.trim() : '';
   if (name.length < 2 || name.length > 100) throw Error('Введите имя длиной от 2 до 100 символов.');
   if (phone && !/^\+?[\d\s()-]{7,22}$/.test(phone)) throw Error('Проверьте номер телефона.');
   if (address.length > 200) throw Error('Адрес должен содержать до 200 символов.');
-  return { name, phone, address };
+  const fields = { name };
+  if (!partial || Object.hasOwn(data, 'phone')) fields.phone = phone;
+  if (!partial || Object.hasOwn(data, 'address')) fields.address = address;
+  return fields;
 }

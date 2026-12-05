@@ -1,0 +1,1 @@
+var t="velostation-booking-draft",o=/^\/booking\/([a-f0-9-]{36})$/;function r(){try{sessionStorage.removeItem(t)}catch{}}function a(){try{return JSON.parse(sessionStorage.getItem(t))??{}}catch{return{}}}function n(e){try{sessionStorage.setItem(t,JSON.stringify(e))}catch{}}export{o as a,r as b,a as c,n as d};

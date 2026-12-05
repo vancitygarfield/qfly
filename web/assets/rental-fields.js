@@ -2,7 +2,9 @@ import { dateKey, formatDate, formatTime, money, rentalDurations, startSlots, ty
 import { escapeHtml } from './views.js';
 
 export const bikeOptions = () => Object.entries(types).map(([id, bike]) => [id, bike.name]);
-export const hourOptions = () => rentalDurations.map((hours) => [hours, hours + (hours === 1 ? ' час' : ' часа')]);
+const plural = new Intl.PluralRules('ru');
+const hourEndings = { one: 'час', few: 'часа', many: 'часов', other: 'часа' };
+export const hourOptions = () => rentalDurations.map((hours) => [hours, hours + ' ' + hourEndings[plural.select(hours)]]);
 export const rentalHours = (value) => rentalDurations.includes(Number(value)) ? Number(value) : rentalDurations[0];
 export const bikeType = (value) => Object.hasOwn(types, value) ? value : Object.keys(types)[0];
 
@@ -47,8 +49,11 @@ export function mountRentalPeriod(form, preferredStart, { chooseTime = false } =
     if (event.target === date) fillTimes();
   });
   fillDays(preferredStart);
-  return () => {
-    if (startsAt.value && Number(startsAt.value) <= Date.now()) fillDays();
-    return { startsAt: Number(startsAt.value), hours: Number(hours.value) };
+  return {
+    read() {
+      if (startsAt.value && Number(startsAt.value) <= Date.now()) fillDays();
+      return { startsAt: Number(startsAt.value), hours: Number(hours.value) };
+    },
+    selectStart(time) { fillDays(time); },
   };
 }
